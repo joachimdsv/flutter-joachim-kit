@@ -33,10 +33,12 @@ Puis :
 flutter pub get
 ```
 
+> **Prérequis : Flutter 3.47 ou plus.** Le kit utilise `package:material_ui` (le nouveau paquet Material, sorti du SDK depuis Flutter 3.47). Ajoute-le aussi à ton app : `flutter pub add material_ui`.
+
 Et dans ton code :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:joachim_ui/joachim_ui.dart';
 
 Future<void> main() async {
