@@ -4,6 +4,8 @@ Toutes les évolutions notables de `joachim_ui`. Format : [Keep a Changelog](htt
 
 ## [Non publié]
 
+## [0.2.0] - 2026-12-12
+
 ### Modifié (cassant)
 - Migration vers `package:material_ui` : `package:flutter/material.dart` est déprécié depuis Flutter 3.47.
 - Versions minimales : **Flutter 3.47** et Dart 3.13. Les apps sur une version plus ancienne doivent rester sur `ref: v0.1.0`.
