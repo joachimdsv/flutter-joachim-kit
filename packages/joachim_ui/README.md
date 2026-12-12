@@ -17,7 +17,7 @@ MaterialApp(theme: JoachimTheme.light(), darkTheme: JoachimTheme.dark());
 | `JoachimShapes.bubble` | Le **coin bulle** : trois grands coins, le bas-gauche replié |
 | `JoachimTypeScale.titleM` | Échelle typo : `displayXl`, `displayL`, `titleL/M/S`, `bodyL`, `body`, `bodyS`, `label`, `caption`, `mono`, `eyebrow` |
 | `JoachimDurations.enter`, `JoachimCurves.enter` | Mouvement : rapide, léger rebond |
-| `JoIcon(JoachimIcons.search)` | Les 19 icônes au trait (grille 24, trait 1.8) |
+| `JoIcon(JoachimIcons.search)` | Les 50 icônes au trait (grille 24, trait 1.8). Tous les emplacements d'icône (`icon:`) acceptent n'importe quel `Widget` : `JoIcon` ou `Icon(Icons.…)` de Material |
 | `context.joReduceMotion` | Vrai si l'utilisateur a demandé moins d'animations (tous les composants le respectent) |
 
 ## Mascotte
@@ -52,12 +52,12 @@ Une seule mascotte par écran, jamais sous 32px. Elle a un libellé accessible p
 
 | Famille | Widgets |
 |---|---|
-| Actions | `JoButton` (`primary`, `secondary`, `ghost`, `danger` ; `sm/md/lg` ; `loading`), `JoIconButton`, `JoChip` |
-| Saisie | `JoTextField`, `JoPromptInput` (le prompt `>`), `JoSwitch`, `JoCheckbox`, `JoSegmentedControl` |
-| Retours | `JoBadge`, `JoToast` + `showJoToast()`, `JoBanner`, `JoTailProgress` (la queue annelée), `JoSkeleton`, `JoEmptyState` |
-| Conteneurs | `JoCard`, `JoListItem`, `JoAvatar` |
-| Navigation | `JoTopBar`, `JoTabBar`, `JoTabs` |
-| Fenêtres | `JoDialog` + `showJoDialog()`, `JoBottomSheet` + `showJoBottomSheet()` |
+| Actions | `JoButton` (`primary`, `secondary`, `ghost`, `danger` ; `sm/md/lg` ; `loading`), `JoIconButton` (`badge`, `count`), `JoCountBadge`, `JoChip` |
+| Saisie | `JoTextField` (`maxLines: null` multiligne, `obscureToggle`, `suffix`, `readOnly`), `JoFieldAction`, `JoPromptInput` (bouton effacer), `JoSwitch`, `JoCheckbox`, `JoSegmentedControl` (`expand`), `JoSlider` |
+| Retours | `JoBadge`, `JoToast` + `showJoToast()` / `hideJoToast()`, `JoBanner`, `JoLinearProgress` (barre fine), `JoTailProgress` (la queue annelée), `JoSkeleton`, `JoEmptyState` |
+| Conteneurs | `JoCard` (`destructive`, `onLongPress`), `JoListItem` (`enabled`, `destructive`, `onLongPress`), `JoAvatar` |
+| Navigation | `JoTopBar` (`subtitle`, bouton retour automatique), `JoTabBar` (`count`), `JoTabs` |
+| Fenêtres | `JoDialog` + `showJoDialog()` / `showJoChoiceDialog<T>()`, `JoBottomSheet` + `showJoBottomSheet()` (`scrollable`, `isDismissible`), `showJoMenu<T>()` + `JoMenuButton<T>` (menu contextuel) |
 
 ```dart
 final ok = await showJoDialog(
@@ -70,7 +70,26 @@ final ok = await showJoDialog(
   confirmLabel: 'Supprimer le projet',
 );
 if (ok == true) showJoToast(context, title: 'Projet supprimé.', actionLabel: 'Annuler', onAction: undo);
+
+// Plus de deux actions, avec une valeur de retour :
+final choix = await showJoChoiceDialog<String>(context, title: 'Enregistrer main.dart ?', actions: const [
+  JoDialogAction(label: 'Annuler', value: 'annuler', variant: JoButtonVariant.ghost),
+  JoDialogAction(label: 'Abandonner', value: 'abandonner', variant: JoButtonVariant.danger),
+  JoDialogAction(label: 'Enregistrer', value: 'enregistrer', variant: JoButtonVariant.primary),
+]);
+
+// Menu contextuel :
+JoMenuButton<String>(
+  onSelected: (v) {},
+  items: const [
+    JoMenuItem(value: 'copier', label: 'Copier', icon: JoIcon(JoachimIcons.copy), shortcut: '⌘C'),
+    JoMenuDivider(),
+    JoMenuItem(value: 'supprimer', label: 'Supprimer', destructive: true),
+  ],
+);
 ```
+
+Le toast disparaît avec son écran (minuteur annulé), un seul toast à la fois. Les libellés longs sont tronqués (`…`) au lieu de déborder, testés à 360 dp.
 
 Tous les composants interactifs gèrent le survol, la pression (scale .97), le clavier (Entrée/Espace) et l'anneau de focus ambre. Les règles de rédaction (tutoiement, « verbe + objet » sur les boutons, erreurs = ce qui s'est passé + quoi faire) sont dans [`design/docs`](../../design/docs).
 

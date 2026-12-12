@@ -27,6 +27,7 @@ class JoPressable extends StatefulWidget {
     super.key,
     required this.onTap,
     required this.builder,
+    this.onLongPress,
     this.borderRadius = JoachimShapes.pill,
     this.scaleOnPress = true,
     this.semanticLabel,
@@ -39,6 +40,9 @@ class JoPressable extends StatefulWidget {
   });
 
   final VoidCallback? onTap;
+
+  /// Long press (touch) or secondary action. Also enables the widget.
+  final VoidCallback? onLongPress;
   final Widget Function(BuildContext context, JoPressState state) builder;
   final BorderRadius borderRadius;
   final bool scaleOnPress;
@@ -59,7 +63,7 @@ class _JoPressableState extends State<JoPressable> {
   bool _pressed = false;
   bool _focused = false;
 
-  bool get _enabled => widget.onTap != null;
+  bool get _enabled => widget.onTap != null || widget.onLongPress != null;
 
   void _activate() => widget.onTap?.call();
 
@@ -101,7 +105,8 @@ class _JoPressableState extends State<JoPressable> {
         onTapDown: _enabled ? (_) => setState(() => _pressed = true) : null,
         onTapUp: _enabled ? (_) => setState(() => _pressed = false) : null,
         onTapCancel: _enabled ? () => setState(() => _pressed = false) : null,
-        onTap: _enabled ? _activate : null,
+        onTap: widget.onTap != null ? _activate : null,
+        onLongPress: widget.onLongPress,
         child: child,
       ),
     );
@@ -112,7 +117,8 @@ class _JoPressableState extends State<JoPressable> {
       selected: widget.selected,
       toggled: widget.toggled,
       label: widget.semanticLabel,
-      onTap: _enabled ? _activate : null,
+      onTap: widget.onTap != null ? _activate : null,
+      onLongPress: widget.onLongPress,
       child: child,
     );
 

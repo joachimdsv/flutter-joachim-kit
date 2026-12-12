@@ -53,6 +53,7 @@ class _GalleryPageState extends State<GalleryPage> {
   bool _terms = false;
   final Set<String> _chips = {'Récents'};
   JoachimMascotState _state = JoachimMascotState.welcome;
+  double _volume = .6;
 
   @override
   Widget build(BuildContext context) {
@@ -74,10 +75,10 @@ class _GalleryPageState extends State<GalleryPage> {
       ),
       bottomNavigationBar: JoTabBar<int>(
         items: const [
-          JoTabBarItem(value: 0, label: 'Accueil', icon: JoachimIcons.home),
-          JoTabBarItem(value: 1, label: 'Chercher', icon: JoachimIcons.search),
-          JoTabBarItem(value: 2, label: 'Alertes', icon: JoachimIcons.bell, badge: true),
-          JoTabBarItem(value: 3, label: 'Profil', icon: JoachimIcons.user),
+          JoTabBarItem(value: 0, label: 'Accueil', icon: JoIcon(JoachimIcons.home)),
+          JoTabBarItem(value: 1, label: 'Chercher', icon: JoIcon(JoachimIcons.search)),
+          JoTabBarItem(value: 2, label: 'Alertes', icon: JoIcon(JoachimIcons.bell), badge: true),
+          JoTabBarItem(value: 3, label: 'Profil', icon: JoIcon(JoachimIcons.user)),
         ],
         value: _tab,
         onChanged: (v) => setState(() => _tab = v),
@@ -139,7 +140,7 @@ class _GalleryPageState extends State<GalleryPage> {
                       runSpacing: JoachimSpace.s2,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        JoButton.primary(label: 'Créer un projet', icon: JoachimIcons.plus, onPressed: () {}),
+                        JoButton.primary(label: 'Créer un projet', icon: const JoIcon(JoachimIcons.plus), onPressed: () {}),
                         JoButton(label: 'Importer', onPressed: () {}),
                         JoButton(label: 'Annuler', variant: JoButtonVariant.ghost, onPressed: () {}),
                         JoButton(label: 'Supprimer', variant: JoButtonVariant.danger, onPressed: _confirmDelete),
@@ -149,15 +150,15 @@ class _GalleryPageState extends State<GalleryPage> {
                     ),
                     const SizedBox(height: JoachimSpace.s3),
                     Wrap(spacing: JoachimSpace.s2, children: [
-                      JoIconButton(icon: JoachimIcons.settings, semanticLabel: 'Réglages', onPressed: () {}),
+                      JoIconButton(icon: const JoIcon(JoachimIcons.settings), semanticLabel: 'Réglages', onPressed: () {}),
                       JoIconButton(
-                          icon: JoachimIcons.bell,
+                          icon: const JoIcon(JoachimIcons.bell),
                           semanticLabel: 'Notifications',
                           variant: JoIconButtonVariant.tonal,
                           badge: true,
                           onPressed: () {}),
                       JoIconButton(
-                          icon: JoachimIcons.plus,
+                          icon: const JoIcon(JoachimIcons.plus),
                           semanticLabel: 'Nouveau',
                           variant: JoIconButtonVariant.primary,
                           large: true,
@@ -176,7 +177,7 @@ class _GalleryPageState extends State<GalleryPage> {
                   _Section('Saisie', [
                     const JoPromptInput(placeholder: 'Rechercher ou taper une commande', shortcut: '⌘K'),
                     const SizedBox(height: JoachimSpace.s4),
-                    const JoTextField(label: 'Nom du projet', placeholder: 'Mon super projet', icon: JoachimIcons.terminal),
+                    const JoTextField(label: 'Nom du projet', placeholder: 'Mon super projet', icon: JoIcon(JoachimIcons.terminal)),
                     const SizedBox(height: JoachimSpace.s4),
                     const JoTextField(
                       label: 'E-mail',
@@ -303,8 +304,8 @@ class _GalleryPageState extends State<GalleryPage> {
                       ]);
                     }),
                     const SizedBox(height: JoachimSpace.s4),
-                    JoListItem(title: 'Profil', subtitle: 'Nom, photo, e-mail', icon: JoachimIcons.user, onTap: () {}),
-                    JoListItem(title: 'Notifications', icon: JoachimIcons.bell, trailing: 'Activées', onTap: () {}),
+                    JoListItem(title: 'Profil', subtitle: 'Nom, photo, e-mail', icon: const JoIcon(JoachimIcons.user), onTap: () {}),
+                    JoListItem(title: 'Notifications', icon: const JoIcon(JoachimIcons.bell), trailing: 'Activées', onTap: () {}),
                     const JoListItem(
                       title: 'Joachim Da Silva',
                       subtitle: 'En ligne',
@@ -317,6 +318,61 @@ class _GalleryPageState extends State<GalleryPage> {
                       JoAvatar(name: 'Chloé', size: JoAvatarSize.lg, presence: JoPresence.offline),
                     ]),
                   ]),
+                  _Section('Nouveautés 0.2', [
+                    Wrap(
+                      spacing: JoachimSpace.s2,
+                      runSpacing: JoachimSpace.s2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final i in [
+                          JoachimIcons.redo, JoachimIcons.save, JoachimIcons.folder, JoachimIcons.lock,
+                          JoachimIcons.share, JoachimIcons.trash, JoachimIcons.copy, JoachimIcons.branch,
+                        ])
+                          JoIcon(i, color: jo.inkMuted),
+                        JoIconButton(
+                            icon: const JoIcon(JoachimIcons.bell), semanticLabel: 'Alertes', count: 12, onPressed: () {}),
+                        JoButton(label: 'Icône Material', icon: const Icon(Icons.cloud_upload), onPressed: () {}),
+                        JoMenuButton<String>(
+                          onSelected: (v) => showJoToast(context, title: 'Menu : $v'),
+                          items: const [
+                            JoMenuItem(value: 'copier', label: 'Copier', icon: JoIcon(JoachimIcons.copy), shortcut: '⌘C'),
+                            JoMenuItem(value: 'renommer', label: 'Renommer', icon: JoIcon(JoachimIcons.edit)),
+                            JoMenuDivider(),
+                            JoMenuItem(value: 'supprimer', label: 'Supprimer', icon: JoIcon(JoachimIcons.trash), destructive: true),
+                          ],
+                        ),
+                        JoButton(
+                          label: 'Fichier non enregistré',
+                          variant: JoButtonVariant.secondary,
+                          onPressed: () async {
+                            final r = await showJoChoiceDialog<String>(
+                              context,
+                              title: 'Enregistrer main.dart ?',
+                              message: 'Tes modifications seront perdues si tu ne les enregistres pas.',
+                              actions: const [
+                                JoDialogAction(label: 'Annuler', value: 'annuler', variant: JoButtonVariant.ghost),
+                                JoDialogAction(label: 'Abandonner', value: 'abandonner', variant: JoButtonVariant.danger),
+                                JoDialogAction(label: 'Enregistrer', value: 'enregistrer', variant: JoButtonVariant.primary),
+                              ],
+                            );
+                            if (r != null && context.mounted) showJoToast(context, title: 'Choix : $r');
+                          },
+                        ),
+                      ],
+                    ),
+                    const JoTextField(
+                      label: 'Message de commit',
+                      placeholder: 'feat: ajoute le mode sombre',
+                      maxLines: null,
+                      minLines: 3,
+                    ),
+                    const JoTextField(label: 'Jeton d’accès', obscureText: true, obscureToggle: true, icon: JoIcon(JoachimIcons.lock)),
+                    JoSlider(value: _volume, label: 'Volume', valueLabel: (v) => '${(v * 100).round()} %', onChanged: (v) => setState(() => _volume = v)),
+                    const JoLinearProgress(value: .62, semanticLabel: 'Téléversement'),
+                    JoListItem(title: 'Synchronisation (indisponible)', icon: const JoIcon(JoachimIcons.refresh), enabled: false, onTap: () {}),
+                    JoListItem(title: 'Supprimer le dépôt', icon: const JoIcon(JoachimIcons.trash), destructive: true, onTap: () {}),
+                    const JoCard(title: 'Zone dangereuse', destructive: true, child: Text('Ces actions sont irréversibles.')),
+                  ]),
                   _Section('États vides et dialogues', [
                     Container(
                       decoration: BoxDecoration(color: jo.surface1, borderRadius: JoachimShapes.bubble),
@@ -324,7 +380,7 @@ class _GalleryPageState extends State<GalleryPage> {
                         title: 'Rien ici pour l’instant',
                         message: 'Crée ton premier projet, Joachim s’occupe du reste.',
                         actionLabel: 'Créer un projet',
-                        actionIcon: JoachimIcons.plus,
+                        actionIcon: const JoIcon(JoachimIcons.plus),
                         onAction: () {},
                         secondaryLabel: 'Importer',
                         onSecondary: () {},
@@ -375,8 +431,8 @@ class _GalleryPageState extends State<GalleryPage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          JoListItem(title: 'Copier le lien', icon: JoachimIcons.send, onTap: () => Navigator.pop(ctx)),
-          JoListItem(title: 'Inviter par e-mail', icon: JoachimIcons.user, onTap: () => Navigator.pop(ctx)),
+          JoListItem(title: 'Copier le lien', icon: const JoIcon(JoachimIcons.send), onTap: () => Navigator.pop(ctx)),
+          JoListItem(title: 'Inviter par e-mail', icon: const JoIcon(JoachimIcons.user), onTap: () => Navigator.pop(ctx)),
         ],
       ),
     );

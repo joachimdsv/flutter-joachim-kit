@@ -29,7 +29,8 @@ extension on JoTone {
       };
 }
 
-/// Short status label (caption, 24px pill).
+/// Short status label (caption, 24px pill). Truncated with an ellipsis
+/// when the space is too small.
 class JoBadge extends StatelessWidget {
   const JoBadge(this.label, {super.key, this.tone = JoTone.neutral, this.dot = false});
 
@@ -53,7 +54,13 @@ class JoBadge extends StatelessWidget {
             Container(width: 6, height: 6, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)),
             const SizedBox(width: 6),
           ],
-          Text(label, style: JoachimTypeScale.caption.copyWith(height: 1, color: fg)),
+          Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: JoachimTypeScale.caption.copyWith(height: 1, color: fg)),
+          ),
         ],
       ),
     );
@@ -146,7 +153,7 @@ class JoToast extends StatelessWidget {
                 child: Text(actionLabel!),
               ),
             if (onClose != null)
-              JoIconButton(icon: JoachimIcons.x, semanticLabel: closeLabel, onPressed: onClose),
+              JoIconButton(icon: const JoIcon(JoachimIcons.x), semanticLabel: closeLabel, onPressed: onClose),
           ],
         ),
       ),
@@ -154,9 +161,18 @@ class JoToast extends StatelessWidget {
   }
 }
 
+VoidCallback? _hideCurrentToast;
+
+/// Hides the toast currently shown by [showJoToast], if any.
+void hideJoToast() => _hideCurrentToast?.call();
+
 /// Shows a [JoToast] at the bottom of the screen (above the keyboard and
 /// safe area) and hides it after [duration]. Returns a function that hides
 /// it early.
+///
+/// Like Flutter's SnackBars, only one toast is visible at a time (a new one
+/// replaces the previous one), and it is removed, with its timer cancelled,
+/// as soon as the screen that showed it is closed.
 VoidCallback showJoToast(
   BuildContext context, {
   required String title,
@@ -168,27 +184,43 @@ VoidCallback showJoToast(
   Duration duration = const Duration(seconds: 4),
   bool showClose = true,
 }) {
+  hideJoToast();
   final overlay = Overlay.of(context, rootOverlay: true);
+  final route = ModalRoute.of(context);
   late OverlayEntry entry;
   Timer? timer;
   var removed = false;
   final key = GlobalKey<_ToastHostState>();
+  final token = Object();
 
-  void remove() {
+  void remove({bool animate = true}) {
     if (removed) return;
     removed = true;
     timer?.cancel();
+    if (identical(_currentToast, token)) {
+      _currentToast = null;
+      _hideCurrentToast = null;
+    }
+    void detach() {
+      if (entry.mounted) entry.remove();
+    }
+
     final host = key.currentState;
-    if (host == null) {
-      entry.remove();
+    if (!animate || host == null || !host.mounted) {
+      detach();
     } else {
-      host.hide().whenComplete(entry.remove);
+      host.hide().whenComplete(detach);
     }
   }
 
   entry = OverlayEntry(
     builder: (ctx) => _ToastHost(
       key: key,
+      onDispose: () {
+        // The overlay itself went away (app closed, navigator replaced).
+        removed = true;
+        timer?.cancel();
+      },
       child: JoToast(
         title: title,
         message: message,
@@ -207,13 +239,21 @@ VoidCallback showJoToast(
   );
   overlay.insert(entry);
   timer = Timer(duration, remove);
+  // Close with the screen that showed it.
+  route?.popped.whenComplete(() => remove(animate: false));
+  _currentToast = token;
+  _hideCurrentToast = remove;
   return remove;
 }
 
+// Identity of the toast currently shown (so an old one never clears a newer one).
+Object? _currentToast;
+
 class _ToastHost extends StatefulWidget {
-  const _ToastHost({super.key, required this.child});
+  const _ToastHost({super.key, required this.child, this.onDispose});
 
   final Widget child;
+  final VoidCallback? onDispose;
 
   @override
   State<_ToastHost> createState() => _ToastHostState();
@@ -233,6 +273,7 @@ class _ToastHostState extends State<_ToastHost> with SingleTickerProviderStateMi
 
   @override
   void dispose() {
+    widget.onDispose?.call();
     _c.dispose();
     super.dispose();
   }
@@ -292,33 +333,55 @@ class JoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final jo = context.jo;
     final (bg, fg) = tone.colors(jo);
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (title != null)
+          Text(title!,
+              style: JoachimTypeScale.body
+                  .copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: jo.ink)),
+        Text(message, style: JoachimTypeScale.body.copyWith(fontSize: 14, height: 20 / 14, color: jo.ink)),
+      ],
+    );
     return Semantics(
       liveRegion: tone == JoTone.danger,
       container: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(JoachimSpace.s4, JoachimSpace.s3, JoachimSpace.s3, JoachimSpace.s3),
         decoration: BoxDecoration(color: bg, borderRadius: JoachimShapes.md),
-        child: Row(
-          children: [
-            JoIcon(tone.icon, size: 20, color: fg),
-            const SizedBox(width: JoachimSpace.s3),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (title != null)
-                    Text(title!, style: JoachimTypeScale.body.copyWith(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: jo.ink)),
-                  Text(message, style: JoachimTypeScale.body.copyWith(fontSize: 14, height: 20 / 14, color: jo.ink)),
-                ],
+        child: LayoutBuilder(builder: (context, c) {
+          // Beside the text when there is room, below it otherwise, so a
+          // long label never overflows.
+          final below = actionLabel != null && c.maxWidth < 360 + actionLabel!.length * 4;
+          final action = actionLabel == null
+              ? null
+              : JoButton(label: actionLabel!, onPressed: onAction, size: JoButtonSize.sm, variant: JoButtonVariant.ghost);
+          return Row(
+            crossAxisAlignment: below ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+            children: [
+              JoIcon(tone.icon, size: 20, color: fg),
+              const SizedBox(width: JoachimSpace.s3),
+              Expanded(
+                child: below
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          text,
+                          const SizedBox(height: JoachimSpace.s2),
+                          Transform.translate(offset: const Offset(-JoachimSpace.s4, 0), child: action),
+                        ],
+                      )
+                    : text,
               ),
-            ),
-            if (actionLabel != null) ...[
-              const SizedBox(width: JoachimSpace.s2),
-              JoButton(label: actionLabel!, onPressed: onAction, size: JoButtonSize.sm, variant: JoButtonVariant.ghost),
+              if (action != null && !below) ...[
+                const SizedBox(width: JoachimSpace.s2),
+                Flexible(child: action),
+              ],
             ],
-          ],
-        ),
+          );
+        }),
       ),
     );
   }
@@ -475,6 +538,37 @@ class _TailPainter extends CustomPainter {
       o.fraction != fraction || o.shift != shift || o.indeterminate != indeterminate || o.fill != fill || o.track != track;
 }
 
+/// Thin 4px progress bar (in a card, under a top bar, in a list row).
+/// `value` 0.0 – 1.0, or `null` for indeterminate.
+class JoLinearProgress extends StatelessWidget {
+  const JoLinearProgress({super.key, this.value, this.semanticLabel = 'Progression', this.color});
+
+  final double? value;
+  final String semanticLabel;
+
+  /// Defaults to `sage`.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final jo = context.jo;
+    final v = value?.clamp(0.0, 1.0);
+    return Semantics(
+      label: semanticLabel,
+      value: v == null ? null : '${(v * 100).round()} %',
+      child: ExcludeSemantics(
+        child: LinearProgressIndicator(
+          value: v,
+          minHeight: 4,
+          borderRadius: JoachimShapes.pill,
+          color: color ?? jo.sage,
+          backgroundColor: jo.surface3,
+        ),
+      ),
+    );
+  }
+}
+
 /// Loading placeholder with a shimmer between `surface-2` and `surface-3`.
 class JoSkeleton extends StatefulWidget {
   const JoSkeleton({super.key, this.width, this.height = 14, this.round = false});
@@ -556,7 +650,7 @@ class JoEmptyState extends StatelessWidget {
   final JoachimMascotState state;
   final JoachimPose? pose;
   final String? actionLabel;
-  final JoachimIcons? actionIcon;
+  final Widget? actionIcon;
   final VoidCallback? onAction;
   final String? secondaryLabel;
   final VoidCallback? onSecondary;

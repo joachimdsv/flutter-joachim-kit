@@ -27,7 +27,7 @@ void main() {
 
   for (final mode in [ThemeMode.dark, ThemeMode.light]) {
     testWidgets('gallery ${mode.name}', (tester) async {
-      tester.view.physicalSize = const Size(780, 5200);
+      tester.view.physicalSize = const Size(780, 4800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(GalleryApp(initialMode: mode));

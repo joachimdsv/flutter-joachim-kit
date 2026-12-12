@@ -6,7 +6,8 @@ import '../foundation/theme.dart';
 import '../foundation/tokens.g.dart';
 
 /// Card with the bubble corner. No shadow at rest; tappable cards lift on
-/// hover. Use [amber] for the one highlighted card of a screen.
+/// hover. Use [amber] for the one highlighted card of a screen, and
+/// [destructive] for a card whose purpose is a destructive action.
 class JoCard extends StatelessWidget {
   const JoCard({
     super.key,
@@ -16,10 +17,12 @@ class JoCard extends StatelessWidget {
     this.footer,
     this.amber = false,
     this.flat = false,
+    this.destructive = false,
     this.onTap,
+    this.onLongPress,
     this.padding = const EdgeInsets.all(JoachimSpace.s5),
     this.semanticLabel,
-  });
+  }) : assert(!(amber && destructive), 'A card is either amber or destructive.');
 
   /// Mono uppercase over-title in `amber-text` ("ÉTAPE 2 / 3").
   final String? eyebrow;
@@ -32,7 +35,13 @@ class JoCard extends StatelessWidget {
 
   /// Tonal card on `surface-2`, without border.
   final bool flat;
+
+  /// `danger-soft` background, `danger` border, title in `danger-text`.
+  final bool destructive;
   final VoidCallback? onTap;
+
+  /// Long press: contextual actions (see [showJoMenu]).
+  final VoidCallback? onLongPress;
   final EdgeInsetsGeometry padding;
   final String? semanticLabel;
 
@@ -40,10 +49,18 @@ class JoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final jo = context.jo;
     Widget card(JoPressState s) {
-      final bg = amber ? jo.amber : (flat ? jo.surface2 : jo.surface1);
-      final fgTitle = amber ? jo.onAmber : jo.ink;
+      final bg = amber
+          ? jo.amber
+          : destructive
+              ? jo.dangerSoft
+              : (flat ? jo.surface2 : jo.surface1);
+      final fgTitle = amber ? jo.onAmber : (destructive ? jo.dangerText : jo.ink);
       final fgBody = amber ? jo.onAmber : jo.inkMuted;
-      final border = amber || flat ? Colors.transparent : (s.hovered ? jo.lineStrong : jo.line);
+      final border = destructive
+          ? jo.danger
+          : amber || flat
+              ? Colors.transparent
+              : (s.hovered ? jo.lineStrong : jo.line);
       return AnimatedContainer(
         duration: context.joReduceMotion ? Duration.zero : JoachimDurations.base,
         transform: Matrix4.translationValues(0, s.hovered ? -2 : 0, 0),
@@ -62,7 +79,8 @@ class JoCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: JoachimSpace.s2),
                 child: Text(eyebrow!.toUpperCase(),
-                    style: JoachimTypeScale.eyebrow.copyWith(color: amber ? jo.onAmber : jo.amberText)),
+                    style: JoachimTypeScale.eyebrow
+                        .copyWith(color: amber ? jo.onAmber : (destructive ? jo.dangerText : jo.amberText))),
               ),
             if (title != null)
               Padding(
@@ -84,9 +102,10 @@ class JoCard extends StatelessWidget {
       );
     }
 
-    if (onTap == null) return card(const JoPressState());
+    if (onTap == null && onLongPress == null) return card(const JoPressState());
     return JoPressable(
       onTap: onTap,
+      onLongPress: onLongPress,
       semanticLabel: semanticLabel ?? title,
       borderRadius: JoachimShapes.bubble,
       scaleOnPress: false,
@@ -106,69 +125,98 @@ class JoListItem extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onTap,
+    this.onLongPress,
+    this.enabled = true,
+    this.destructive = false,
   });
 
   final String title;
   final String? subtitle;
-  final JoachimIcons? icon;
+
+  /// Icon widget shown in a 40px tile (`JoIcon(...)`, `Icon(...)`).
+  final Widget? icon;
+
+  /// Replaces the icon tile (avatar, checkbox…).
   final Widget? leading;
 
   /// Trailing widget; a `String` is shown as muted meta text.
   final Object? trailing;
   final VoidCallback? onTap;
 
+  /// Long press: contextual actions (see [showJoMenu]).
+  final VoidCallback? onLongPress;
+
+  /// Disabled rows are dimmed and ignore taps.
+  final bool enabled;
+
+  /// Title and icon in `danger-text` ("Supprimer le compte"), no chevron.
+  final bool destructive;
+
   @override
   Widget build(BuildContext context) {
     final jo = context.jo;
+    final interactive = enabled && (onTap != null || onLongPress != null);
     Widget row(JoPressState s) {
+      final titleColor = destructive ? jo.dangerText : jo.ink;
       final Widget? lead = leading ??
           (icon == null
               ? null
               : Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: jo.surface2, borderRadius: BorderRadius.circular(JoachimRadius.sm)),
-                  child: Center(child: JoIcon(icon!, color: jo.amberText)),
+                  decoration: BoxDecoration(
+                    color: destructive ? jo.dangerSoft : jo.surface2,
+                    borderRadius: BorderRadius.circular(JoachimRadius.sm),
+                  ),
+                  child: Center(child: JoIconSlot(icon!, size: 20, color: destructive ? jo.dangerText : jo.amberText)),
                 ));
       final Widget? trail = switch (trailing) {
         final Widget w => w,
         final String t => Text(t, style: JoachimTypeScale.bodyS.copyWith(color: jo.inkMuted)),
-        _ => onTap != null ? JoIcon(JoachimIcons.chevronRight, size: 18, color: jo.inkSubtle) : null,
+        _ => onTap != null && !destructive ? JoIcon(JoachimIcons.chevronRight, size: 18, color: jo.inkSubtle) : null,
       };
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s4, vertical: JoachimSpace.s2),
-        decoration: BoxDecoration(
-          color: s.hovered ? jo.surface2 : jo.surface2.withValues(alpha: 0),
-          borderRadius: JoachimShapes.md,
-        ),
-        child: Row(
-          children: [
-            if (lead != null) ...[lead, const SizedBox(width: JoachimSpace.s3)],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: JoachimTypeScale.body.copyWith(fontWeight: FontWeight.w600, color: jo.ink)),
-                  if (subtitle != null)
-                    Text(subtitle!, style: JoachimTypeScale.bodyS.copyWith(color: jo.inkMuted)),
-                ],
+      return Opacity(
+        opacity: enabled ? 1 : 0.45,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s4, vertical: JoachimSpace.s2),
+          decoration: BoxDecoration(
+            color: s.hovered ? (destructive ? jo.dangerSoft : jo.surface2) : jo.surface2.withValues(alpha: 0),
+            borderRadius: JoachimShapes.md,
+          ),
+          child: Row(
+            children: [
+              if (lead != null) ...[lead, const SizedBox(width: JoachimSpace.s3)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: JoachimTypeScale.body.copyWith(fontWeight: FontWeight.w600, color: titleColor)),
+                    if (subtitle != null)
+                      Text(subtitle!, style: JoachimTypeScale.bodyS.copyWith(color: jo.inkMuted)),
+                  ],
+                ),
               ),
-            ),
-            if (trail != null) ...[const SizedBox(width: JoachimSpace.s3), trail],
-          ],
+              if (trail != null) ...[const SizedBox(width: JoachimSpace.s3), trail],
+            ],
+          ),
         ),
       );
     }
 
-    if (onTap == null) return MergeSemantics(child: row(const JoPressState()));
+    if (!interactive) {
+      return MergeSemantics(
+        child: Semantics(enabled: enabled, child: row(const JoPressState())),
+      );
+    }
     return JoPressable(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: JoachimShapes.md,
       scaleOnPress: false,
       builder: (context, s) => MergeSemantics(child: row(s)),

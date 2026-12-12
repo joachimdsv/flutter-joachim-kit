@@ -106,25 +106,48 @@ class JoNavLink {
   final bool active;
 }
 
-/// Top bar (64px): mascot at rest, app name followed by the blinking amber
-/// caret, optional links (web/tablet) and trailing actions.
+/// Top bar (64px): back button or mascot, app name followed by the
+/// blinking amber caret, optional subtitle, links and trailing actions.
+///
+/// - The title (and subtitle) are truncated instead of overflowing; links
+///   are hidden below 600px wide, so two actions fit on a 360dp phone.
+/// - A back button appears automatically when the route can be popped
+///   (`showBack: null`); [onBack] overrides what it does.
 class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
   const JoTopBar({
     super.key,
     this.title = 'Joachim',
+    this.subtitle,
     this.links = const [],
     this.actions = const [],
     this.leading,
     this.showMascot = true,
+    this.showBack,
+    this.onBack,
+    this.backLabel = 'Retour',
+    this.showCaret = true,
   });
 
   final String title;
+
+  /// Second line in `ink-muted` (current branch, project, status…).
+  final String? subtitle;
   final List<JoNavLink> links;
   final List<Widget> actions;
 
-  /// Replaces the mascot, e.g. a back [JoIconButton].
+  /// Replaces the back button and the mascot.
   final Widget? leading;
+
+  /// Mascot at rest before the title, when there is no back button.
   final bool showMascot;
+
+  /// `null` (default): shown when `Navigator.canPop`. `true` / `false` forces it.
+  final bool? showBack;
+
+  /// Defaults to `Navigator.maybePop`.
+  final VoidCallback? onBack;
+  final String backLabel;
+  final bool showCaret;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -132,55 +155,93 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final jo = context.jo;
+    final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? Navigator.of(context).canPop();
+    final back = showBack ?? canPop;
+
+    Widget? lead = leading;
+    if (lead == null && back) {
+      lead = JoIconButton(
+        icon: const JoIcon(JoachimIcons.arrowLeft),
+        semanticLabel: backLabel,
+        onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+      );
+    } else if (lead == null && showMascot) {
+      lead = const JoachimMascot(pose: JoachimPose.repos, size: 36, decorative: true, animate: false);
+    }
+
+    final titleBlock = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Semantics(
+                header: true,
+                child: Text(title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: false,
+                    style: JoachimTypeScale.titleS.copyWith(
+                        fontSize: subtitle == null ? 20 : 18, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: jo.ink)),
+              ),
+            ),
+            if (showCaret) const Padding(padding: EdgeInsets.only(left: 4, top: 10), child: JoCaret()),
+          ],
+        ),
+        if (subtitle != null)
+          Text(subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              softWrap: false,
+              style: JoachimTypeScale.bodyS.copyWith(color: jo.inkMuted)),
+      ],
+    );
+
     return Material(
       color: jo.bg,
       child: SafeArea(
         bottom: false,
         child: Container(
           height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s5),
+          padding: EdgeInsets.only(left: back && leading == null ? JoachimSpace.s2 : JoachimSpace.s4, right: JoachimSpace.s2),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: jo.line))),
-          child: Row(
-            children: [
-              if (leading != null) ...[leading!, const SizedBox(width: JoachimSpace.s2)]
-              else if (showMascot) ...[
-                const JoachimMascot(pose: JoachimPose.repos, size: 36, decorative: true, animate: false),
-                const SizedBox(width: JoachimSpace.s2),
-              ],
-              Semantics(
-                header: true,
-                child: Text(title,
-                    style: JoachimTypeScale.titleS.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4, color: jo.ink)),
-              ),
-              const Padding(padding: EdgeInsets.only(left: 4, top: 12), child: JoCaret()),
-              if (links.isNotEmpty) ...[
-                const SizedBox(width: JoachimSpace.s6),
-                for (final l in links)
-                  Padding(
-                    padding: const EdgeInsets.only(right: JoachimSpace.s1),
-                    child: JoPressable(
-                      onTap: l.onTap,
-                      semanticLabel: l.label,
-                      selected: l.active,
-                      scaleOnPress: false,
-                      builder: (context, s) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: l.active || s.hovered ? jo.surface2 : jo.surface2.withValues(alpha: 0),
-                          borderRadius: JoachimShapes.pill,
+          child: LayoutBuilder(builder: (context, c) {
+            final showLinks = links.isNotEmpty && c.maxWidth >= 600;
+            return Row(
+              children: [
+                if (lead != null) ...[lead, const SizedBox(width: JoachimSpace.s2)],
+                Flexible(child: titleBlock),
+                if (showLinks) ...[
+                  const SizedBox(width: JoachimSpace.s6),
+                  for (final l in links)
+                    Padding(
+                      padding: const EdgeInsets.only(right: JoachimSpace.s1),
+                      child: JoPressable(
+                        onTap: l.onTap,
+                        semanticLabel: l.label,
+                        selected: l.active,
+                        scaleOnPress: false,
+                        builder: (context, s) => AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: l.active || s.hovered ? jo.surface2 : jo.surface2.withValues(alpha: 0),
+                            borderRadius: JoachimShapes.pill,
+                          ),
+                          child: Text(l.label,
+                              style: JoachimTypeScale.body.copyWith(
+                                  fontWeight: FontWeight.w600, color: l.active || s.hovered ? jo.ink : jo.inkMuted)),
                         ),
-                        child: Text(l.label,
-                            style: JoachimTypeScale.body.copyWith(
-                                fontWeight: FontWeight.w600, color: l.active || s.hovered ? jo.ink : jo.inkMuted)),
                       ),
                     ),
-                  ),
+                ],
+                const Spacer(),
+                for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: JoachimSpace.s1), a],
               ],
-              const Spacer(),
-              for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: JoachimSpace.s2), a],
-            ],
-          ),
+            );
+          }),
         ),
       ),
     );
@@ -234,12 +295,17 @@ class _JoCaretState extends State<JoCaret> with SingleTickerProviderStateMixin {
 
 /// One destination of [JoTabBar].
 class JoTabBarItem<T> {
-  const JoTabBarItem({required this.value, required this.label, required this.icon, this.badge = false});
+  const JoTabBarItem({required this.value, required this.label, required this.icon, this.badge = false, this.count});
 
   final T value;
   final String label;
-  final JoachimIcons icon;
+
+  /// Any icon widget.
+  final Widget icon;
   final bool badge;
+
+  /// Counter pill; takes precedence over [badge].
+  final int? count;
 }
 
 /// Mobile bottom navigation, 3 to 5 destinations, always labelled.
@@ -268,7 +334,7 @@ class JoTabBar<T> extends StatelessWidget {
                   Expanded(
                     child: JoPressable(
                       onTap: () => onChanged(it.value),
-                      semanticLabel: it.label,
+                      semanticLabel: (it.count ?? 0) > 0 ? '${it.label}, ${it.count}' : it.label,
                       selected: it.value == value,
                       borderRadius: JoachimShapes.md,
                       scaleOnPress: false,
@@ -290,10 +356,13 @@ class JoTabBar<T> extends StatelessWidget {
                                     borderRadius: JoachimShapes.pill,
                                   ),
                                   child: Stack(
+                                    clipBehavior: Clip.none,
                                     alignment: Alignment.center,
                                     children: [
-                                      JoIcon(it.icon, size: 22, color: on ? jo.amberText : jo.inkMuted),
-                                      if (it.badge)
+                                      JoIconSlot(it.icon, size: 22, color: on ? jo.amberText : jo.inkMuted),
+                                      if ((it.count ?? 0) > 0)
+                                        Positioned(top: 0, right: 8, child: JoCountBadge(it.count!, ring: jo.surface1))
+                                      else if (it.badge)
                                         Positioned(top: 4, right: 14, child: JoDot(color: jo.amber, ring: jo.surface1)),
                                     ],
                                   ),

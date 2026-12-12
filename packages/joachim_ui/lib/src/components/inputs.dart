@@ -6,8 +6,44 @@ import '../foundation/pressable.dart';
 import '../foundation/theme.dart';
 import '../foundation/tokens.g.dart';
 
+/// Compact 36px icon action placed inside a field (clear, show / hide…).
+class JoFieldAction extends StatelessWidget {
+  const JoFieldAction({super.key, required this.icon, required this.semanticLabel, required this.onPressed});
+
+  final Widget icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final jo = context.jo;
+    return JoPressable(
+      onTap: onPressed,
+      semanticLabel: semanticLabel,
+      tooltip: semanticLabel,
+      borderRadius: JoachimShapes.pill,
+      builder: (context, s) => AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: s.hovered ? jo.surface3 : jo.surface3.withValues(alpha: 0),
+          shape: BoxShape.circle,
+        ),
+        child: Center(child: JoIconSlot(icon, size: 18, color: jo.inkMuted)),
+      ),
+    );
+  }
+}
+
 /// Labelled text field. The label is always visible (never a placeholder
 /// only); [error] says what happened and what to do.
+///
+/// - Several lines: set [maxLines] (`null` grows without limit) and
+///   optionally [minLines], e.g. a commit message.
+/// - Secrets: [obscureText] adds a show / hide button (disable it with
+///   `obscureToggle: false`).
+/// - [suffix]: any trailing widget, typically a [JoFieldAction].
 class JoTextField extends StatefulWidget {
   const JoTextField({
     super.key,
@@ -17,12 +53,22 @@ class JoTextField extends StatefulWidget {
     this.hint,
     this.error,
     this.icon,
+    this.suffix,
     this.optional = false,
     this.optionalLabel = '(facultatif)',
     this.enabled = true,
+    this.readOnly = false,
     this.obscureText = false,
+    this.obscureToggle = true,
+    this.showLabel = 'Afficher',
+    this.hideLabel = 'Masquer',
+    this.maxLines = 1,
+    this.minLines,
     this.keyboardType,
     this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
+    this.autocorrect = true,
+    this.enableSuggestions = true,
     this.autofillHints,
     this.inputFormatters,
     this.maxLength,
@@ -30,7 +76,7 @@ class JoTextField extends StatefulWidget {
     this.onSubmitted,
     this.focusNode,
     this.autofocus = false,
-  });
+  }) : assert(!obscureText || maxLines == 1, 'Obscured fields cannot be multiline.');
 
   final String label;
   final TextEditingController? controller;
@@ -41,13 +87,31 @@ class JoTextField extends StatefulWidget {
 
   /// Error message; replaces [hint] and turns the field red.
   final String? error;
-  final JoachimIcons? icon;
+
+  /// Leading icon widget (`JoIcon(...)`, `Icon(...)`).
+  final Widget? icon;
+
+  /// Trailing widget, after the show / hide button if any.
+  final Widget? suffix;
   final bool optional;
   final String optionalLabel;
   final bool enabled;
+  final bool readOnly;
   final bool obscureText;
+
+  /// Adds a show / hide button when [obscureText] is true.
+  final bool obscureToggle;
+  final String showLabel;
+  final String hideLabel;
+
+  /// 1 = single line (default). `null` = grows with the content.
+  final int? maxLines;
+  final int? minLines;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
+  final bool autocorrect;
+  final bool enableSuggestions;
   final Iterable<String>? autofillHints;
   final List<TextInputFormatter>? inputFormatters;
   final int? maxLength;
@@ -63,6 +127,7 @@ class JoTextField extends StatefulWidget {
 class _JoTextFieldState extends State<JoTextField> {
   FocusNode? _own;
   FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
+  bool _revealed = false;
 
   @override
   void initState() {
@@ -94,6 +159,18 @@ class _JoTextFieldState extends State<JoTextField> {
     final hasError = widget.error != null && widget.error!.isNotEmpty;
     final focused = _focus.hasFocus;
     final help = hasError ? widget.error : widget.hint;
+    final multiline = widget.maxLines != 1;
+    final toggle = widget.obscureText && widget.obscureToggle;
+
+    final trailing = <Widget>[
+      if (toggle)
+        JoFieldAction(
+          icon: JoIcon(_revealed ? JoachimIcons.eyeOff : JoachimIcons.eye),
+          semanticLabel: _revealed ? widget.hideLabel : widget.showLabel,
+          onPressed: widget.enabled ? () => setState(() => _revealed = !_revealed) : null,
+        ),
+      if (widget.suffix != null) widget.suffix!,
+    ];
 
     return Opacity(
       opacity: widget.enabled ? 1 : 0.5,
@@ -115,8 +192,14 @@ class _JoTextFieldState extends State<JoTextField> {
           const SizedBox(height: 6),
           AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            height: 48,
-            padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s4),
+            constraints: const BoxConstraints(minHeight: 48),
+            height: multiline ? null : 48,
+            padding: EdgeInsets.only(
+              left: JoachimSpace.s4,
+              right: trailing.isEmpty ? JoachimSpace.s4 : JoachimSpace.s1,
+              top: multiline ? 13 : 0,
+              bottom: multiline ? 13 : 0,
+            ),
             decoration: BoxDecoration(
               color: jo.surface1,
               borderRadius: JoachimShapes.md,
@@ -124,9 +207,13 @@ class _JoTextFieldState extends State<JoTextField> {
               boxShadow: focused ? [BoxShadow(color: jo.amberSoft, spreadRadius: 3)] : null,
             ),
             child: Row(
+              crossAxisAlignment: multiline ? CrossAxisAlignment.start : CrossAxisAlignment.center,
               children: [
                 if (widget.icon != null) ...[
-                  JoIcon(widget.icon!, size: 18, color: jo.inkMuted),
+                  Padding(
+                    padding: EdgeInsets.only(top: multiline ? 2 : 0),
+                    child: JoIconSlot(widget.icon!, size: 18, color: jo.inkMuted),
+                  ),
                   const SizedBox(width: JoachimSpace.s2),
                 ],
                 Expanded(
@@ -135,9 +222,15 @@ class _JoTextFieldState extends State<JoTextField> {
                     focusNode: _focus,
                     autofocus: widget.autofocus,
                     enabled: widget.enabled,
-                    obscureText: widget.obscureText,
-                    keyboardType: widget.keyboardType,
-                    textInputAction: widget.textInputAction,
+                    readOnly: widget.readOnly,
+                    obscureText: widget.obscureText && !_revealed,
+                    maxLines: widget.maxLines,
+                    minLines: widget.minLines,
+                    keyboardType: widget.keyboardType ?? (multiline ? TextInputType.multiline : null),
+                    textInputAction: widget.textInputAction ?? (multiline ? TextInputAction.newline : null),
+                    textCapitalization: widget.textCapitalization,
+                    autocorrect: widget.autocorrect && !widget.obscureText,
+                    enableSuggestions: widget.enableSuggestions && !widget.obscureText,
                     autofillHints: widget.autofillHints,
                     inputFormatters: widget.inputFormatters,
                     maxLength: widget.maxLength,
@@ -148,9 +241,10 @@ class _JoTextFieldState extends State<JoTextField> {
                     decoration: InputDecoration.collapsed(
                       hintText: widget.placeholder,
                       hintStyle: JoachimTypeScale.body.copyWith(color: jo.inkSubtle),
-                    ).copyWith(counterText: '', labelText: null),
+                    ).copyWith(counterText: ''),
                   ),
                 ),
+                for (final t in trailing) ...[const SizedBox(width: JoachimSpace.s1), t],
               ],
             ),
           ),
@@ -159,9 +253,13 @@ class _JoTextFieldState extends State<JoTextField> {
             Semantics(
               liveRegion: hasError,
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (hasError) ...[
-                    JoIcon(JoachimIcons.alert, size: 14, color: jo.dangerText),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: JoIcon(JoachimIcons.alert, size: 14, color: jo.dangerText),
+                    ),
                     const SizedBox(width: 6),
                   ],
                   Expanded(
@@ -178,7 +276,8 @@ class _JoTextFieldState extends State<JoTextField> {
   }
 }
 
-/// Command / search field: starts with the amber `>` prompt in mono.
+/// Command / search field: starts with the amber `>` prompt in mono, and
+/// shows a clear button as soon as there is text.
 class JoPromptInput extends StatefulWidget {
   const JoPromptInput({
     super.key,
@@ -186,8 +285,11 @@ class JoPromptInput extends StatefulWidget {
     this.placeholder,
     this.shortcut,
     this.semanticLabel = 'Rechercher',
+    this.clearLabel = 'Effacer',
+    this.showClear = true,
     this.onChanged,
     this.onSubmitted,
+    this.onCleared,
     this.focusNode,
     this.autofocus = false,
   });
@@ -195,11 +297,16 @@ class JoPromptInput extends StatefulWidget {
   final TextEditingController? controller;
   final String? placeholder;
 
-  /// Keyboard shortcut shown on the right, e.g. `⌘K` (display only).
+  /// Keyboard shortcut shown on the right while empty, e.g. `⌘K` (display only).
   final String? shortcut;
   final String semanticLabel;
+  final String clearLabel;
+  final bool showClear;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+
+  /// Called after the clear button emptied the field.
+  final VoidCallback? onCleared;
   final FocusNode? focusNode;
   final bool autofocus;
 
@@ -208,21 +315,46 @@ class JoPromptInput extends StatefulWidget {
 }
 
 class _JoPromptInputState extends State<JoPromptInput> {
-  FocusNode? _own;
-  FocusNode get _focus => widget.focusNode ?? (_own ??= FocusNode());
+  FocusNode? _ownFocus;
+  TextEditingController? _ownController;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+  TextEditingController get _controller => widget.controller ?? (_ownController ??= TextEditingController());
 
   @override
   void initState() {
     super.initState();
-    _focus.addListener(_onFocus);
+    _focus.addListener(_rebuild);
+    _controller.addListener(_rebuild);
   }
 
-  void _onFocus() => setState(() {});
+  @override
+  void didUpdateWidget(JoPromptInput old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      (old.controller ?? _ownController)?.removeListener(_rebuild);
+      _controller.addListener(_rebuild);
+    }
+    if (old.focusNode != widget.focusNode) {
+      (old.focusNode ?? _ownFocus)?.removeListener(_rebuild);
+      _focus.addListener(_rebuild);
+    }
+  }
+
+  void _rebuild() => setState(() {});
+
+  void _clear() {
+    _controller.clear();
+    widget.onChanged?.call('');
+    widget.onCleared?.call();
+    _focus.requestFocus();
+  }
 
   @override
   void dispose() {
-    _focus.removeListener(_onFocus);
-    _own?.dispose();
+    _focus.removeListener(_rebuild);
+    _controller.removeListener(_rebuild);
+    _ownFocus?.dispose();
+    _ownController?.dispose();
     super.dispose();
   }
 
@@ -230,10 +362,11 @@ class _JoPromptInputState extends State<JoPromptInput> {
   Widget build(BuildContext context) {
     final jo = context.jo;
     final focused = _focus.hasFocus;
+    final hasText = _controller.text.isNotEmpty;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       height: 48,
-      padding: const EdgeInsets.only(left: JoachimSpace.s4, right: JoachimSpace.s3),
+      padding: EdgeInsets.only(left: JoachimSpace.s4, right: hasText && widget.showClear ? 6 : JoachimSpace.s3),
       decoration: BoxDecoration(
         color: jo.surface2,
         borderRadius: JoachimShapes.pill,
@@ -252,12 +385,13 @@ class _JoPromptInputState extends State<JoPromptInput> {
               label: widget.semanticLabel,
               textField: true,
               child: TextField(
-                controller: widget.controller,
+                controller: _controller,
                 focusNode: _focus,
                 autofocus: widget.autofocus,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 textInputAction: TextInputAction.search,
+                autocorrect: false,
                 cursorColor: jo.amber,
                 style: JoachimTypeScale.mono.copyWith(fontSize: 15, color: jo.ink),
                 decoration: InputDecoration.collapsed(
@@ -267,7 +401,10 @@ class _JoPromptInputState extends State<JoPromptInput> {
               ),
             ),
           ),
-          if (widget.shortcut != null) JoKbd(widget.shortcut!),
+          if (hasText && widget.showClear)
+            JoFieldAction(icon: const JoIcon(JoachimIcons.x), semanticLabel: widget.clearLabel, onPressed: _clear)
+          else if (widget.shortcut != null)
+            JoKbd(widget.shortcut!),
         ],
       ),
     );
@@ -290,7 +427,8 @@ class JoKbd extends StatelessWidget {
         borderRadius: BorderRadius.circular(JoachimRadius.xs),
         border: Border.all(color: jo.line),
       ),
-      child: Text(text, style: JoachimTypeScale.mono.copyWith(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: jo.inkMuted)),
+      child: Text(text,
+          style: JoachimTypeScale.mono.copyWith(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600, color: jo.inkMuted)),
     );
   }
 }
@@ -440,10 +578,16 @@ class JoSegment<T> {
 
   final T value;
   final String label;
-  final JoachimIcons? icon;
+
+  /// Any icon widget.
+  final Widget? icon;
 }
 
 /// 2 to 4 mutually exclusive options; the change applies immediately.
+///
+/// On a narrow screen the segments shrink and their labels are truncated
+/// instead of overflowing. [expand] makes it fill the width with equal
+/// segments (recommended on phones).
 class JoSegmentedControl<T> extends StatelessWidget {
   const JoSegmentedControl({
     super.key,
@@ -451,12 +595,14 @@ class JoSegmentedControl<T> extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.semanticLabel,
+    this.expand = false,
   });
 
   final List<JoSegment<T>> segments;
   final T value;
   final ValueChanged<T>? onChanged;
   final String? semanticLabel;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -472,41 +618,132 @@ class JoSegmentedControl<T> extends StatelessWidget {
           border: Border.all(color: jo.line),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
           children: [
             for (final (i, seg) in segments.indexed) ...[
               if (i > 0) const SizedBox(width: 4),
-              JoPressable(
-                onTap: onChanged == null ? null : () => onChanged!(seg.value),
-                semanticLabel: seg.label,
-                selected: seg.value == value,
-                scaleOnPress: false,
-                builder: (context, s) {
-                  final on = seg.value == value;
-                  final fg = on ? jo.ink : jo.inkMuted;
-                  return AnimatedContainer(
-                    duration: context.joReduceMotion ? Duration.zero : JoachimDurations.base,
-                    height: 36,
-                    padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s4),
-                    decoration: BoxDecoration(
-                      color: on ? jo.surface1 : jo.surface1.withValues(alpha: 0),
-                      borderRadius: JoachimShapes.pill,
-                      boxShadow: on ? jo.shadow1 : null,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (seg.icon != null) ...[JoIcon(seg.icon!, size: 16, color: fg), const SizedBox(width: 6)],
-                        Text(seg.label, style: JoachimTypeScale.label.copyWith(height: 1, color: fg)),
-                      ],
-                    ),
-                  );
-                },
+              Flexible(
+                fit: expand ? FlexFit.tight : FlexFit.loose,
+                child: JoPressable(
+                  onTap: onChanged == null ? null : () => onChanged!(seg.value),
+                  semanticLabel: seg.label,
+                  selected: seg.value == value,
+                  scaleOnPress: false,
+                  builder: (context, s) {
+                    final on = seg.value == value;
+                    final fg = on ? jo.ink : jo.inkMuted;
+                    return AnimatedContainer(
+                      duration: context.joReduceMotion ? Duration.zero : JoachimDurations.base,
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3),
+                      decoration: BoxDecoration(
+                        color: on ? jo.surface1 : jo.surface1.withValues(alpha: 0),
+                        borderRadius: JoachimShapes.pill,
+                        boxShadow: on ? jo.shadow1 : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (seg.icon != null) ...[JoIconSlot(seg.icon!, size: 16, color: fg), const SizedBox(width: 6)],
+                          Flexible(
+                            child: Text(seg.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: false,
+                                style: JoachimTypeScale.label.copyWith(height: 1, color: fg)),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Slider to pick a value in a range. Amber track, optional label and
+/// value read-out in mono (`valueLabel` formats it).
+class JoSlider extends StatelessWidget {
+  const JoSlider({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.min = 0,
+    this.max = 1,
+    this.divisions,
+    this.label,
+    this.valueLabel,
+    this.onChangeEnd,
+  });
+
+  final double value;
+  final ValueChanged<double>? onChanged;
+  final ValueChanged<double>? onChangeEnd;
+  final double min;
+  final double max;
+
+  /// Number of discrete steps; `null` = continuous.
+  final int? divisions;
+  final String? label;
+
+  /// Formats the value shown next to the label and read by screen readers.
+  final String Function(double value)? valueLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final jo = context.jo;
+    final text = valueLabel?.call(value) ?? value.toStringAsFixed(divisions == null ? 2 : 0);
+    final slider = SliderTheme(
+      data: SliderThemeData(
+        trackHeight: 6,
+        activeTrackColor: jo.amber,
+        inactiveTrackColor: jo.surface3,
+        thumbColor: jo.amber,
+        overlayColor: jo.amberSoft,
+        activeTickMarkColor: jo.onAmber.withValues(alpha: 0.4),
+        inactiveTickMarkColor: jo.lineStrong,
+        disabledActiveTrackColor: jo.lineStrong,
+        disabledInactiveTrackColor: jo.surface3,
+        disabledThumbColor: jo.lineStrong,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10, elevation: 0, pressedElevation: 0),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 20),
+        trackShape: const RoundedRectSliderTrackShape(),
+        showValueIndicator: ShowValueIndicator.never,
+      ),
+      child: Slider(
+        value: value.clamp(min, max),
+        min: min,
+        max: max,
+        divisions: divisions,
+        onChanged: onChanged,
+        onChangeEnd: onChangeEnd,
+        semanticFormatterCallback: (v) => valueLabel?.call(v) ?? v.toStringAsFixed(divisions == null ? 2 : 0),
+      ),
+    );
+    if (label == null) return slider;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(label!,
+                    style: JoachimTypeScale.bodyS.copyWith(fontWeight: FontWeight.w600, color: jo.ink)),
+              ),
+              Text(text, style: JoachimTypeScale.mono.copyWith(fontSize: 13, color: jo.inkMuted)),
+            ],
+          ),
+        ),
+        Semantics(label: label, child: slider),
+      ],
     );
   }
 }

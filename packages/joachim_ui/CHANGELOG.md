@@ -7,6 +7,24 @@ Toutes les évolutions notables de `joachim_ui`. Format : [Keep a Changelog](htt
 ### Modifié (cassant)
 - Migration vers `package:material_ui` : `package:flutter/material.dart` est déprécié depuis Flutter 3.47.
 - Versions minimales : **Flutter 3.47** et Dart 3.13. Les apps sur une version plus ancienne doivent rester sur `ref: v0.1.0`.
+- Les paramètres d'icône (`icon`, `iconRight`, `actionIcon`) de `JoButton`, `JoIconButton`, `JoChip`, `JoListItem`, `JoTextField`, `JoSegment`, `JoTabBarItem` et `JoEmptyState` prennent désormais un `Widget`. Migration : `icon: JoachimIcons.plus` → `icon: const JoIcon(JoachimIcons.plus)` ; `Icon(Icons.…)` de Material fonctionne aussi.
+
+### Ajouté
+- 31 icônes de plus (50 au total) : rétablir, enregistrer, dossier, fichier, cadenas, partage, corbeille, copier, modifier, télécharger, filtre, calendrier, menu, etc.
+- `JoTopBar` : `subtitle`, bouton retour automatique (`showBack`, `onBack`), titre tronqué, liens masqués sous 600 dp.
+- `JoTextField` : multiligne (`maxLines: null`, `minLines`), bouton afficher / masquer pour les secrets (`obscureToggle`), `suffix`, `readOnly`, `textCapitalization`. Nouveau `JoFieldAction`.
+- `JoPromptInput` : bouton « Effacer » (`showClear`, `onCleared`).
+- `showJoChoiceDialog<T>()` et `JoDialogAction<T>` : autant d'actions que nécessaire, valeur de retour typée ; `JoDialog.actions` empile les boutons quand la place manque.
+- `showJoBottomSheet` : `scrollable`, `isDismissible`, `enableDrag`, `maxHeightFactor`.
+- Menu contextuel : `showJoMenu<T>()`, `JoMenuButton<T>`, `JoMenuItem`, `JoMenuDivider`.
+- `JoListItem` : `enabled`, `destructive`, `onLongPress`. `JoCard` : `destructive`, `onLongPress`.
+- `JoIconButton.count` et `JoTabBarItem.count` (`JoCountBadge`, 99+).
+- `JoSlider`, `JoLinearProgress`, `hideJoToast()`.
+- JetBrains Mono italique (400 et 600).
+
+### Corrigé
+- `showJoToast` : le minuteur est annulé et le toast retiré quand l'écran disparaît ; un nouveau toast remplace le précédent.
+- Débordements à 360 dp : `JoTopBar` avec deux actions, `JoBadge`, `JoSegmentedControl`, bouton de `JoBanner` (passe sous le texte), libellés de `JoButton` et `JoChip`.
 
 ## [0.1.0] - 2026-12-12
 

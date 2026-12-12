@@ -22,6 +22,10 @@ enum JoButtonVariant {
 enum JoButtonSize { sm, md, lg }
 
 /// Pill button. Label = verb + object ("Supprimer le fichier"), never "OK".
+///
+/// [icon] and [iconRight] take any widget: `JoIcon(JoachimIcons.save)`,
+/// `Icon(Icons.save)`… They are sized and colored by the button. A label
+/// too long for the available width is truncated with an ellipsis.
 class JoButton extends StatelessWidget {
   const JoButton({
     super.key,
@@ -54,8 +58,8 @@ class JoButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final JoButtonVariant variant;
   final JoButtonSize size;
-  final JoachimIcons? icon;
-  final JoachimIcons? iconRight;
+  final Widget? icon;
+  final Widget? iconRight;
 
   /// Shows a spinner and disables the button while work is in progress.
   final bool loading;
@@ -99,20 +103,21 @@ class JoButton extends StatelessWidget {
             else if (icon != null)
               Padding(
                 padding: const EdgeInsets.only(right: JoachimSpace.s2),
-                child: JoIcon(icon!, size: iconSize, color: fg),
+                child: JoIconSlot(icon!, size: iconSize, color: fg),
               ),
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                softWrap: false,
                 style: JoachimTypeScale.label.copyWith(fontSize: font, height: 1, color: fg),
               ),
             ),
             if (iconRight != null && !loading)
               Padding(
                 padding: const EdgeInsets.only(left: JoachimSpace.s2),
-                child: JoIcon(iconRight!, size: iconSize, color: fg),
+                child: JoIconSlot(iconRight!, size: iconSize, color: fg),
               ),
           ],
         );
@@ -170,9 +175,11 @@ class JoIconButton extends StatelessWidget {
     this.variant = JoIconButtonVariant.ghost,
     this.large = false,
     this.badge = false,
+    this.count,
   });
 
-  final JoachimIcons icon;
+  /// Any icon widget: `JoIcon(JoachimIcons.bell)`, `Icon(Icons.notifications)`…
+  final Widget icon;
   final String semanticLabel;
   final VoidCallback? onPressed;
   final JoIconButtonVariant variant;
@@ -180,17 +187,23 @@ class JoIconButton extends StatelessWidget {
   /// 56px with the bubble corner (FAB style) instead of 44px.
   final bool large;
 
-  /// Small amber dot (unread, news).
+  /// Small amber dot (unread, news). Ignored when [count] is set.
   final bool badge;
+
+  /// Counter in an amber pill ("3", "99+"). Hidden when 0 or null; it is
+  /// added to the accessible label ("Notifications, 3").
+  final int? count;
 
   @override
   Widget build(BuildContext context) {
     final jo = context.jo;
     final radius = large ? JoachimShapes.bubble : JoachimShapes.md;
     final dim = large ? 56.0 : 44.0;
+    final showCount = count != null && count! > 0;
+    final label = showCount ? '$semanticLabel, $count' : semanticLabel;
     return JoPressable(
       onTap: onPressed,
-      semanticLabel: semanticLabel,
+      semanticLabel: label,
       tooltip: semanticLabel,
       borderRadius: radius,
       builder: (context, s) {
@@ -211,15 +224,52 @@ class JoIconButton extends StatelessWidget {
               boxShadow: variant == JoIconButtonVariant.primary ? jo.shadow2 : null,
             ),
             child: Stack(
+              clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
-                JoIcon(icon, size: large ? 24 : 20, color: fg),
-                if (badge) Positioned(top: 9, right: 9, child: JoDot(color: jo.amber, ring: jo.bg)),
+                JoIconSlot(icon, size: large ? 24 : 20, color: fg),
+                if (showCount)
+                  Positioned(top: 4, right: 2, child: JoCountBadge(count!, ring: jo.bg))
+                else if (badge)
+                  Positioned(top: 9, right: 9, child: JoDot(color: jo.amber, ring: jo.bg)),
               ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Amber counter pill ("3", "99+"), used on icon buttons and tab bars.
+class JoCountBadge extends StatelessWidget {
+  const JoCountBadge(this.count, {super.key, this.ring, this.max = 99});
+
+  final int count;
+  final Color? ring;
+
+  /// Above this, shows "max+".
+  final int max;
+
+  @override
+  Widget build(BuildContext context) {
+    final jo = context.jo;
+    return ExcludeSemantics(
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 18),
+        height: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        decoration: BoxDecoration(
+          color: jo.amber,
+          borderRadius: JoachimShapes.pill,
+          boxShadow: ring == null ? null : [BoxShadow(color: ring!, spreadRadius: 2)],
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          count > max ? '$max+' : '$count',
+          style: JoachimTypeScale.mono.copyWith(fontSize: 11, height: 1, fontWeight: FontWeight.w700, color: jo.onAmber),
+        ),
+      ),
     );
   }
 }
@@ -258,7 +308,9 @@ class JoChip extends StatelessWidget {
 
   final String label;
   final bool selected;
-  final JoachimIcons? icon;
+
+  /// Any icon widget, replaced by a check mark while selected.
+  final Widget? icon;
   final VoidCallback? onTap;
 
   @override
@@ -270,7 +322,7 @@ class JoChip extends StatelessWidget {
       toggled: selected,
       builder: (context, s) {
         final fg = selected ? jo.amberText : jo.ink;
-        final leading = selected ? JoachimIcons.check : icon;
+        final leading = selected ? const JoIcon(JoachimIcons.check) : icon;
         return Opacity(
           opacity: s.enabled || onTap == null ? 1 : 0.45,
           child: AnimatedContainer(
@@ -286,11 +338,16 @@ class JoChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (leading != null) ...[
-                  JoIcon(leading, size: 16, color: fg),
+                  JoIconSlot(leading, size: 16, color: fg),
                   const SizedBox(width: 6),
                 ],
-                Text(label,
-                    style: JoachimTypeScale.label.copyWith(fontWeight: FontWeight.w500, height: 1, color: fg)),
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: JoachimTypeScale.label.copyWith(fontWeight: FontWeight.w500, height: 1, color: fg)),
+                ),
               ],
             ),
           ),
