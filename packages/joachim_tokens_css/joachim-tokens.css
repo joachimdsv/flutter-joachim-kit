@@ -1,0 +1,133 @@
+/* Joachim — generated from design/tokens.json by tool/generate.dart. Do not edit. */
+/* Usage: <link rel="stylesheet" href="joachim-tokens.css">, then data-theme="dark|light" on <html>. */
+
+:root, [data-theme="dark"] {
+  --bg: #141312;
+  --surface-1: #1D1B1A;
+  --surface-2: #272423;
+  --surface-3: #322E2C;
+  --line: #34302D;
+  --line-strong: #7E756B;
+  --ink: #F6EEDF;
+  --ink-muted: #B3AA9E;
+  --ink-subtle: #958C80;
+  --amber: #EDAE45;
+  --amber-hover: #F3BE62;
+  --amber-text: #EDAE45;
+  --amber-soft: #edae4529;
+  --on-amber: #1F1B19;
+  --sage: #9DA584;
+  --sage-ring: #7A8364;
+  --sage-text: #B5BC9D;
+  --sage-soft: #9da58429;
+  --fur: #D3BC95;
+  --cream: #FBF7EF;
+  --danger: #F2927A;
+  --danger-text: #F2927A;
+  --danger-soft: #f2927a24;
+  --on-danger: #1F1B19;
+  --info-text: #94BEDF;
+  --info-soft: #94bedf24;
+  --focus: #EDAE45;
+  --scrim: #0a0909b3;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.45);
+  --shadow-3: 0 24px 48px rgba(0,0,0,0.55);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-enter: 280ms;
+  --duration-slow: 400ms;
+  --font-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #FBF7EF;
+  --surface-1: #FFFFFF;
+  --surface-2: #F4EEE3;
+  --surface-3: #EAE2D3;
+  --line: #E4DACA;
+  --line-strong: #857A6B;
+  --ink: #1F1B19;
+  --ink-muted: #5E564D;
+  --ink-subtle: #71675B;
+  --amber: #EDAE45;
+  --amber-hover: #E19E2E;
+  --amber-text: #8A5A0B;
+  --amber-soft: #edae4533;
+  --on-amber: #1F1B19;
+  --sage: #9DA584;
+  --sage-ring: #7A8364;
+  --sage-text: #566042;
+  --sage-soft: #9da58433;
+  --fur: #D3BC95;
+  --cream: #FBF7EF;
+  --danger: #B23E1F;
+  --danger-text: #B23E1F;
+  --danger-soft: #b23e1f1a;
+  --on-danger: #FFFFFF;
+  --info-text: #2C6390;
+  --info-soft: #2c63901a;
+  --focus: #B87A12;
+  --scrim: #1f1b1966;
+  --shadow-1: 0 1px 2px rgba(31,27,25,0.08);
+  --shadow-2: 0 8px 24px rgba(31,27,25,0.10);
+  --shadow-3: 0 24px 48px rgba(31,27,25,0.16);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #FBF7EF;
+    --surface-1: #FFFFFF;
+    --surface-2: #F4EEE3;
+    --surface-3: #EAE2D3;
+    --line: #E4DACA;
+    --line-strong: #857A6B;
+    --ink: #1F1B19;
+    --ink-muted: #5E564D;
+    --ink-subtle: #71675B;
+    --amber: #EDAE45;
+    --amber-hover: #E19E2E;
+    --amber-text: #8A5A0B;
+    --amber-soft: #edae4533;
+    --on-amber: #1F1B19;
+    --sage: #9DA584;
+    --sage-ring: #7A8364;
+    --sage-text: #566042;
+    --sage-soft: #9da58433;
+    --fur: #D3BC95;
+    --cream: #FBF7EF;
+    --danger: #B23E1F;
+    --danger-text: #B23E1F;
+    --danger-soft: #b23e1f1a;
+    --on-danger: #FFFFFF;
+    --info-text: #2C6390;
+    --info-soft: #2c63901a;
+    --focus: #B87A12;
+    --scrim: #1f1b1966;
+    --shadow-1: 0 1px 2px rgba(31,27,25,0.08);
+    --shadow-2: 0 8px 24px rgba(31,27,25,0.10);
+    --shadow-3: 0 24px 48px rgba(31,27,25,0.16);
+    color-scheme: light;
+  }
+}
+

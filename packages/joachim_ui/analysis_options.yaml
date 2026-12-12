@@ -1,0 +1,16 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.47+ deprecates `package:flutter/material.dart` in favour of
+    # `package:material_ui`. We keep the old import on purpose so the kit
+    # still works on Flutter 3.27 → 3.50. Switch when you drop old versions.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+
+linter:
+  rules:
+    - prefer_const_constructors
+    - prefer_final_locals
+    - sort_child_properties_last
