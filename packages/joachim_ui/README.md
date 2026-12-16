@@ -91,6 +91,8 @@ JoMenuButton<String>(
 
 Le toast disparaît avec son écran (minuteur annulé), un seul toast à la fois. Les libellés longs sont tronqués (`…`) au lieu de déborder, testés à 360 dp.
 
+Les composants suivent la taille de police du système (accessibilité) : les hauteurs (`JoButton`, `JoChip`, `JoBadge`, `JoSegmentedControl`, `JoTabs`, champs) sont des minimums, ils grandissent avec le texte au lieu de le couper. Testé à 360 dp aux échelles 1.0, 1.3, 1.5 et 2.0, dans les deux thèmes. `JoTopBar` garde ses 64 px : son texte suit jusqu'à ×2 (×1.5 avec un sous-titre). Les initiales de `JoAvatar` ne grossissent pas (image de taille fixe, le nom reste lu par le lecteur d'écran) ; les compteurs (`JoCountBadge`) s'arrêtent à ×1.5.
+
 Tous les composants interactifs gèrent le survol, la pression (scale .97), le clavier (Entrée/Espace) et l'anneau de focus ambre. Les règles de rédaction (tutoiement, « verbe + objet » sur les boutons, erreurs = ce qui s'est passé + quoi faire) sont dans [`design/docs`](../../design/docs).
 
 La galerie complète est dans [`example/`](example) : `cd example && flutter run`.

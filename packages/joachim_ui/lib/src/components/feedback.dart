@@ -29,8 +29,8 @@ extension on JoTone {
       };
 }
 
-/// Short status label (caption, 24px pill). Truncated with an ellipsis
-/// when the space is too small.
+/// Short status label (caption, 24px pill, taller with large system font
+/// sizes). Truncated with an ellipsis when the space is too small.
 class JoBadge extends StatelessWidget {
   const JoBadge(this.label, {super.key, this.tone = JoTone.neutral, this.dot = false});
 
@@ -44,8 +44,8 @@ class JoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = tone.colors(context.jo);
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      constraints: const BoxConstraints(minHeight: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: JoachimShapes.pill),
       child: Row(
         mainAxisSize: MainAxisSize.min,

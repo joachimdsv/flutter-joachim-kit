@@ -38,4 +38,19 @@ void main() {
       await expectLater(find.byType(GalleryApp), matchesGoldenFile('goldens/gallery_${mode.name}.png'));
     });
   }
+
+  // Large system font size (accessibility): text ×2, reference theme.
+  testWidgets('gallery dark, text scale 2.0', (tester) async {
+    tester.view.physicalSize = const Size(780, 6400); // taller: the whole gallery at ×2
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const GalleryApp());
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    await expectLater(find.byType(GalleryApp), matchesGoldenFile('goldens/gallery_dark_text_scale_2.png'));
+  });
 }

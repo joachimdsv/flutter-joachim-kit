@@ -3,7 +3,7 @@ description: >-
   Joachim design system for Flutter: tokens (dark and light themes), the
   Joachim mascot in 16 poses, and 25 components (buttons, fields, toasts,
   dialogs, TailProgress...). Generated from design/tokens.json.
-version: 0.2.0
+version: 0.2.1
 repository: https://github.com/joachimdsv/flutter-joachim-kit
 publish_to: none # remove this line to publish on pub.dev
 

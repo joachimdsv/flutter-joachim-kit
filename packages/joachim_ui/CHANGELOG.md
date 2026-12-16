@@ -4,6 +4,19 @@ Toutes les évolutions notables de `joachim_ui`. Format : [Keep a Changelog](htt
 
 ## [Non publié]
 
+## [0.2.1] - 2026-12-16
+
+### Corrigé
+- Accessibilité : les composants supportent les grandes tailles de police système (`TextScaler`). Plus de débordement ni de texte coupé à 360 dp aux échelles 1.3, 1.5 et 2.0, dans les deux thèmes. L'apparence à l'échelle 1.0 ne change pas.
+- `JoButton`, `JoChip`, `JoBadge`, `JoSegmentedControl`, `JoTabs`, `JoTextField` (une ligne) et `JoPromptInput` : la hauteur (44, 36, 24, 36, 44, 48, 48 px) devient une hauteur minimale ; le composant grandit avec le texte au lieu de le couper.
+- `JoTopBar` : garde ses 64 px (sa `preferredSize`) ; son texte suit la taille système jusqu'à ×2, ×1.5 avec un sous-titre (débordait à ×2). Les liens (≥ 600 dp) ne débordent plus non plus.
+- `JoCountBadge` (compteurs de `JoIconButton` et `JoTabBar`) : hauteur minimale de 18 px, texte limité à ×1.5 (posé sur une icône de taille fixe).
+- `JoAvatar` : les initiales ne suivent plus la taille système (elles étaient coupées dès ×1.5) ; le nom reste le libellé accessible.
+
+### Tests
+- Le test « nothing overflows at 360 dp » tourne aux échelles 1.0, 1.3, 1.5 et 2.0 dans les deux thèmes, et détecte aussi le texte coupé verticalement. Nouveaux tests : tous les composants à 360 dp, `JoTopBar` avec liens à 800 dp, croissance des hauteurs avec le texte.
+- Nouveau golden de la galerie à l'échelle 2.0 (thème sombre) : `example/test/goldens/gallery_dark_text_scale_2.png`. Les goldens à 1.0 sont inchangés.
+
 ## [0.2.0] - 2026-12-12
 
 ### Modifié (cassant)

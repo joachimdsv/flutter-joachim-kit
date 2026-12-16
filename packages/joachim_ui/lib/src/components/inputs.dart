@@ -193,7 +193,6 @@ class _JoTextFieldState extends State<JoTextField> {
           AnimatedContainer(
             duration: const Duration(milliseconds: 160),
             constraints: const BoxConstraints(minHeight: 48),
-            height: multiline ? null : 48,
             padding: EdgeInsets.only(
               left: JoachimSpace.s4,
               right: trailing.isEmpty ? JoachimSpace.s4 : JoachimSpace.s1,
@@ -365,7 +364,7 @@ class _JoPromptInputState extends State<JoPromptInput> {
     final hasText = _controller.text.isNotEmpty;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
-      height: 48,
+      constraints: const BoxConstraints(minHeight: 48),
       padding: EdgeInsets.only(left: JoachimSpace.s4, right: hasText && widget.showClear ? 6 : JoachimSpace.s3),
       decoration: BoxDecoration(
         color: jo.surface2,
@@ -634,8 +633,8 @@ class JoSegmentedControl<T> extends StatelessWidget {
                     final fg = on ? jo.ink : jo.inkMuted;
                     return AnimatedContainer(
                       duration: context.joReduceMotion ? Duration.zero : JoachimDurations.base,
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3),
+                      constraints: const BoxConstraints(minHeight: 36),
+                      padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3, vertical: 6),
                       decoration: BoxDecoration(
                         color: on ? jo.surface1 : jo.surface1.withValues(alpha: 0),
                         borderRadius: JoachimShapes.pill,

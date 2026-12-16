@@ -25,7 +25,8 @@ enum JoButtonSize { sm, md, lg }
 ///
 /// [icon] and [iconRight] take any widget: `JoIcon(JoachimIcons.save)`,
 /// `Icon(Icons.save)`… They are sized and colored by the button. A label
-/// too long for the available width is truncated with an ellipsis.
+/// too long for the available width is truncated with an ellipsis; the
+/// height ([size]) is a minimum, so large system font sizes make it taller.
 class JoButton extends StatelessWidget {
   const JoButton({
     super.key,
@@ -126,15 +127,17 @@ class JoButton extends StatelessWidget {
           duration: JoachimDurations.fast,
           child: AnimatedContainer(
             duration: context.joReduceMotion ? Duration.zero : const Duration(milliseconds: 160),
-            height: h,
+            // Minimum height, not a fixed one: the button grows with the
+            // system font size instead of clipping its label.
+            constraints: BoxConstraints(minHeight: h),
             width: expand ? double.infinity : null,
-            padding: EdgeInsets.symmetric(horizontal: padX),
+            padding: EdgeInsets.symmetric(horizontal: padX, vertical: JoachimSpace.s2),
             decoration: BoxDecoration(
               color: bg,
               borderRadius: JoachimShapes.pill,
               border: Border.all(color: border),
             ),
-            child: Center(widthFactor: 1, child: content),
+            child: Center(widthFactor: 1, heightFactor: 1, child: content),
           ),
         );
       },
@@ -256,8 +259,7 @@ class JoCountBadge extends StatelessWidget {
     final jo = context.jo;
     return ExcludeSemantics(
       child: Container(
-        constraints: const BoxConstraints(minWidth: 18),
-        height: 18,
+        constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
         padding: const EdgeInsets.symmetric(horizontal: 5),
         decoration: BoxDecoration(
           color: jo.amber,
@@ -267,6 +269,9 @@ class JoCountBadge extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           count > max ? '$max+' : '$count',
+          // It sits on a fixed-size icon and the count is in the accessible
+          // label: it grows a little with the font size, not more.
+          textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5),
           style: JoachimTypeScale.mono.copyWith(fontSize: 11, height: 1, fontWeight: FontWeight.w700, color: jo.onAmber),
         ),
       ),
@@ -297,6 +302,7 @@ class JoDot extends StatelessWidget {
 }
 
 /// Filter or choice chip. Selected: amber-soft fill and a check icon.
+/// 36px high at least, taller with large system font sizes.
 class JoChip extends StatelessWidget {
   const JoChip({
     super.key,
@@ -327,8 +333,8 @@ class JoChip extends StatelessWidget {
           opacity: s.enabled || onTap == null ? 1 : 0.45,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3),
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3, vertical: 6),
             decoration: BoxDecoration(
               color: selected ? jo.amberSoft : (s.hovered ? jo.surface2 : jo.surface2.withValues(alpha: 0)),
               borderRadius: JoachimShapes.pill,

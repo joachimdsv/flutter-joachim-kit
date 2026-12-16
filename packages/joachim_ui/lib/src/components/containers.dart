@@ -271,7 +271,10 @@ class JoAvatar extends StatelessWidget {
               alignment: Alignment.center,
               child: image == null
                   ? ExcludeSemantics(
+                      // A fixed-size picture: the initials do not follow the
+                      // system font size (the name is the accessible label).
                       child: Text(initials,
+                          textScaler: TextScaler.noScaling,
                           style: JoachimTypeScale.label.copyWith(fontSize: font, height: 1, fontWeight: FontWeight.w700, color: jo.onAmber)),
                     )
                   : null,
