@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/icons.dart';
+import '../foundation/localizations.dart';
 import '../foundation/theme.dart';
 import '../foundation/tokens.g.dart';
 import '../mascot/mascot.dart';
@@ -504,14 +505,16 @@ class JoMenuButton<T> extends StatelessWidget {
     required this.items,
     required this.onSelected,
     this.icon = const JoIcon(JoachimIcons.moreVertical),
-    this.semanticLabel = 'Plus d’actions',
+    this.semanticLabel,
     this.variant = JoIconButtonVariant.ghost,
   });
 
   final List<JoMenuEntry<T>> items;
   final ValueChanged<T> onSelected;
   final Widget icon;
-  final String semanticLabel;
+
+  /// Defaults to [JoachimLocalizations.moreActions] (« Plus d’actions », “More actions”).
+  final String? semanticLabel;
   final JoIconButtonVariant variant;
 
   @override
@@ -519,7 +522,7 @@ class JoMenuButton<T> extends StatelessWidget {
     return Builder(
       builder: (ctx) => JoIconButton(
         icon: icon,
-        semanticLabel: semanticLabel,
+        semanticLabel: semanticLabel ?? JoachimLocalizations.of(ctx).moreActions,
         variant: variant,
         onPressed: () async {
           final v = await showJoMenu<T>(ctx, items: items);

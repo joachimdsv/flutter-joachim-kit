@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../foundation/icons.dart';
+import '../foundation/localizations.dart';
 import '../foundation/pressable.dart';
 import '../foundation/theme.dart';
 import '../foundation/tokens.g.dart';
@@ -55,13 +56,13 @@ class JoTextField extends StatefulWidget {
     this.icon,
     this.suffix,
     this.optional = false,
-    this.optionalLabel = '(facultatif)',
+    this.optionalLabel,
     this.enabled = true,
     this.readOnly = false,
     this.obscureText = false,
     this.obscureToggle = true,
-    this.showLabel = 'Afficher',
-    this.hideLabel = 'Masquer',
+    this.showLabel,
+    this.hideLabel,
     this.maxLines = 1,
     this.minLines,
     this.keyboardType,
@@ -94,15 +95,19 @@ class JoTextField extends StatefulWidget {
   /// Trailing widget, after the show / hide button if any.
   final Widget? suffix;
   final bool optional;
-  final String optionalLabel;
+
+  /// Defaults to [JoachimLocalizations.optional] (« (facultatif) », “(optional)”).
+  final String? optionalLabel;
   final bool enabled;
   final bool readOnly;
   final bool obscureText;
 
   /// Adds a show / hide button when [obscureText] is true.
   final bool obscureToggle;
-  final String showLabel;
-  final String hideLabel;
+
+  /// Default to [JoachimLocalizations.show] and [JoachimLocalizations.hide].
+  final String? showLabel;
+  final String? hideLabel;
 
   /// 1 = single line (default). `null` = grows with the content.
   final int? maxLines;
@@ -161,12 +166,13 @@ class _JoTextFieldState extends State<JoTextField> {
     final help = hasError ? widget.error : widget.hint;
     final multiline = widget.maxLines != 1;
     final toggle = widget.obscureText && widget.obscureToggle;
+    final l10n = JoachimLocalizations.of(context);
 
     final trailing = <Widget>[
       if (toggle)
         JoFieldAction(
           icon: JoIcon(_revealed ? JoachimIcons.eyeOff : JoachimIcons.eye),
-          semanticLabel: _revealed ? widget.hideLabel : widget.showLabel,
+          semanticLabel: _revealed ? (widget.hideLabel ?? l10n.hide) : (widget.showLabel ?? l10n.show),
           onPressed: widget.enabled ? () => setState(() => _revealed = !_revealed) : null,
         ),
       if (widget.suffix != null) widget.suffix!,
@@ -183,7 +189,7 @@ class _JoTextFieldState extends State<JoTextField> {
               TextSpan(text: widget.label),
               if (widget.optional)
                 TextSpan(
-                  text: ' ${widget.optionalLabel}',
+                  text: ' ${widget.optionalLabel ?? l10n.optional}',
                   style: TextStyle(fontWeight: FontWeight.w400, color: jo.inkSubtle),
                 ),
             ]),
@@ -283,8 +289,8 @@ class JoPromptInput extends StatefulWidget {
     this.controller,
     this.placeholder,
     this.shortcut,
-    this.semanticLabel = 'Rechercher',
-    this.clearLabel = 'Effacer',
+    this.semanticLabel,
+    this.clearLabel,
     this.showClear = true,
     this.onChanged,
     this.onSubmitted,
@@ -298,8 +304,12 @@ class JoPromptInput extends StatefulWidget {
 
   /// Keyboard shortcut shown on the right while empty, e.g. `⌘K` (display only).
   final String? shortcut;
-  final String semanticLabel;
-  final String clearLabel;
+
+  /// Defaults to [JoachimLocalizations.search] (« Rechercher », “Search”).
+  final String? semanticLabel;
+
+  /// Defaults to [JoachimLocalizations.clear] (« Effacer », “Clear”).
+  final String? clearLabel;
   final bool showClear;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -381,7 +391,7 @@ class _JoPromptInputState extends State<JoPromptInput> {
           const SizedBox(width: JoachimSpace.s2),
           Expanded(
             child: Semantics(
-              label: widget.semanticLabel,
+              label: widget.semanticLabel ?? JoachimLocalizations.of(context).search,
               textField: true,
               child: TextField(
                 controller: _controller,
@@ -401,7 +411,7 @@ class _JoPromptInputState extends State<JoPromptInput> {
             ),
           ),
           if (hasText && widget.showClear)
-            JoFieldAction(icon: const JoIcon(JoachimIcons.x), semanticLabel: widget.clearLabel, onPressed: _clear)
+            JoFieldAction(icon: const JoIcon(JoachimIcons.x), semanticLabel: widget.clearLabel ?? JoachimLocalizations.of(context).clear, onPressed: _clear)
           else if (widget.shortcut != null)
             JoKbd(widget.shortcut!),
         ],

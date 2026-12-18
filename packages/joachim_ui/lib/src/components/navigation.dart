@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/icons.dart';
+import '../foundation/localizations.dart';
 import '../foundation/pressable.dart';
 import '../foundation/theme.dart';
 import '../foundation/tokens.g.dart';
@@ -127,7 +128,7 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.showMascot = true,
     this.showBack,
     this.onBack,
-    this.backLabel = 'Retour',
+    this.backLabel,
     this.showCaret = true,
   });
 
@@ -149,7 +150,9 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Defaults to `Navigator.maybePop`.
   final VoidCallback? onBack;
-  final String backLabel;
+
+  /// Defaults to [JoachimLocalizations.back] (« Retour », “Back”).
+  final String? backLabel;
   final bool showCaret;
 
   @override
@@ -165,7 +168,7 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
     if (lead == null && back) {
       lead = JoIconButton(
         icon: const JoIcon(JoachimIcons.arrowLeft),
-        semanticLabel: backLabel,
+        semanticLabel: backLabel ?? JoachimLocalizations.of(context).back,
         onPressed: onBack ?? () => Navigator.of(context).maybePop(),
       );
     } else if (lead == null && showMascot) {

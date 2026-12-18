@@ -11,6 +11,18 @@ Widget _app(Widget child, {ThemeData? theme}) => MaterialApp(
       home: Scaffold(body: Center(child: child)),
     );
 
+/// French app: the default labels of the components are in French.
+Widget _appFr(Widget child) => MaterialApp(
+      theme: JoachimTheme.dark(),
+      locale: const Locale('fr'),
+      supportedLocales: JoachimLocalizations.supportedLocales,
+      localizationsDelegates: const [...GlobalMaterialLocalizations.delegates, JoachimLocalizations.delegate],
+      home: Scaffold(body: Center(child: child)),
+    );
+
+Finder _iconButtonLabelled(String label) =>
+    find.byWidgetPredicate((w) => w is JoIconButton && w.semanticLabel == label);
+
 /// System font sizes to support: 100 %, then the large accessibility sizes.
 const _textScales = [1.0, 1.3, 1.5, 2.0];
 
@@ -501,7 +513,7 @@ void main() {
 
     testWidgets('JoPromptInput clears its text', (tester) async {
       var cleared = false;
-      await tester.pumpWidget(_app(JoPromptInput(onSubmitted: (_) {}, onCleared: () => cleared = true)));
+      await tester.pumpWidget(_appFr(JoPromptInput(onSubmitted: (_) {}, onCleared: () => cleared = true)));
       await tester.enterText(find.byType(TextField), 'bonjour');
       await tester.pump();
       await tester.tap(find.bySemanticsLabel('Effacer'));
@@ -511,7 +523,7 @@ void main() {
     });
 
     testWidgets('JoTextField multiline and obscure toggle', (tester) async {
-      await tester.pumpWidget(_app(const Column(mainAxisSize: MainAxisSize.min, children: [
+      await tester.pumpWidget(_appFr(const Column(mainAxisSize: MainAxisSize.min, children: [
         JoTextField(label: 'Message', maxLines: null, minLines: 3),
         JoTextField(label: 'Jeton', obscureText: true, obscureToggle: true),
       ])));
@@ -548,6 +560,145 @@ void main() {
       await tester.tap(find.byType(Slider));
       await tester.pump();
       expect(v, closeTo(.5, .05));
+    });
+  });
+
+  group('0.2.2 localizations', () {
+    test('forLocale: English for en, French otherwise', () {
+      expect(JoachimLocalizations.forLocale(const Locale('en')), same(JoachimLocalizations.en));
+      expect(JoachimLocalizations.forLocale(const Locale('en', 'GB')), same(JoachimLocalizations.en));
+      expect(JoachimLocalizations.forLocale(const Locale('fr')), same(JoachimLocalizations.fr));
+      expect(JoachimLocalizations.forLocale(const Locale('de')), same(JoachimLocalizations.fr));
+      expect(JoachimLocalizations.forLocale(null), same(JoachimLocalizations.fr));
+      expect(JoachimLocalizations.delegate.isSupported(const Locale('en')), isTrue);
+      expect(JoachimLocalizations.delegate.isSupported(const Locale('fr', 'CA')), isTrue);
+      // Any locale: French for the others, and no "locale not supported" warning.
+      expect(JoachimLocalizations.delegate.isSupported(const Locale('de')), isTrue);
+    });
+
+    testWidgets('of() without Localizations falls back to French', (tester) async {
+      late JoachimLocalizations seen;
+      await tester.pumpWidget(Builder(builder: (c) {
+        seen = JoachimLocalizations.of(c);
+        return const SizedBox();
+      }));
+      expect(seen, same(JoachimLocalizations.fr));
+    });
+
+    // Every component with a default label, the prompt input with text so
+    // its clear button shows. Not in a ListView: its items merge their
+    // semantics into one label.
+    Widget components() => Scaffold(
+          appBar: const JoTopBar(title: 'Atelier', showBack: true),
+          body: SingleChildScrollView(child: Column(children: [
+            JoToast(title: 'Projet créé.', onClose: () {}),
+            const JoTailProgress(value: .4),
+            const JoLinearProgress(value: .4),
+            const JoTextField(label: 'Jeton', optional: true, obscureText: true),
+            JoPromptInput(controller: TextEditingController(text: 'bonjour')),
+            JoMenuButton<String>(items: const [JoMenuItem(value: 'a', label: 'A')], onSelected: (_) {}),
+          ])),
+        );
+
+    Future<void> expectLabels(WidgetTester tester, JoachimLocalizations l) async {
+      await tester.pump();
+      for (final label in [l.back, l.show, l.clear, l.moreActions]) {
+        expect(find.bySemanticsLabel(label), findsWidgets, reason: label);
+      }
+      // The prompt input's label is merged with its text field.
+      expect(find.bySemanticsLabel(RegExp('^${RegExp.escape(l.search)}\\b')), findsOneWidget);
+      // The toast is one live region: its close button is merged into it.
+      expect(_iconButtonLabelled(l.close), findsOneWidget);
+      expect(find.bySemanticsLabel(l.progress), findsNWidgets(2));
+      expect(find.textContaining('Jeton ${l.optional}', findRichText: true), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(l.show));
+      await tester.pump();
+      expect(find.bySemanticsLabel(l.hide), findsWidgets);
+    }
+
+    final cases = <String, (Widget Function(Widget), JoachimLocalizations)>{
+      'en, delegate registered': (
+        (w) => MaterialApp(
+              theme: JoachimTheme.dark(),
+              locale: const Locale('en'),
+              supportedLocales: JoachimLocalizations.supportedLocales,
+              localizationsDelegates: const [...GlobalMaterialLocalizations.delegates, JoachimLocalizations.delegate],
+              home: w,
+            ),
+        JoachimLocalizations.en,
+      ),
+      'fr, delegate registered': (
+        (w) => MaterialApp(
+              theme: JoachimTheme.dark(),
+              locale: const Locale('fr'),
+              supportedLocales: JoachimLocalizations.supportedLocales,
+              localizationsDelegates: const [...GlobalMaterialLocalizations.delegates, JoachimLocalizations.delegate],
+              home: w,
+            ),
+        JoachimLocalizations.fr,
+      ),
+      // Apps that never heard of JoachimLocalizations.
+      'en, no delegate (MaterialApp defaults)': (
+        (w) => MaterialApp(theme: JoachimTheme.dark(), home: w),
+        JoachimLocalizations.en,
+      ),
+      'fr, no delegate': (
+        (w) => MaterialApp(
+              theme: JoachimTheme.dark(),
+              locale: const Locale('fr', 'FR'),
+              supportedLocales: const [Locale('fr', 'FR')],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              home: w,
+            ),
+        JoachimLocalizations.fr,
+      ),
+      'unsupported language (de) falls back to French': (
+        (w) => MaterialApp(
+              theme: JoachimTheme.dark(),
+              locale: const Locale('de'),
+              supportedLocales: const [Locale('de')],
+              localizationsDelegates: const [...GlobalMaterialLocalizations.delegates, JoachimLocalizations.delegate],
+              home: w,
+            ),
+        JoachimLocalizations.fr,
+      ),
+    };
+    for (final MapEntry(key: name, value: (app, l)) in cases.entries) {
+      testWidgets('default labels: $name', (tester) async {
+        await tester.pumpWidget(app(components()));
+        await expectLabels(tester, l);
+      });
+    }
+
+    testWidgets('explicit labels still win over the translations', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: JoachimTheme.dark(),
+        home: Scaffold(
+          appBar: const JoTopBar(title: 'Atelier', showBack: true, backLabel: 'Précédent'),
+          body: SingleChildScrollView(child: Column(children: [
+            JoToast(title: 'Projet créé.', onClose: () {}, closeLabel: 'Ignorer'),
+            const JoTailProgress(value: .4, semanticLabel: 'Import'),
+            const JoLinearProgress(value: .4, semanticLabel: 'Envoi'),
+            const JoTextField(
+                label: 'Jeton', optional: true, optionalLabel: '(si tu veux)', obscureText: true, showLabel: 'Voir'),
+            JoPromptInput(
+                controller: TextEditingController(text: 'bonjour'), semanticLabel: 'Commande', clearLabel: 'Vider'),
+            JoMenuButton<String>(
+                items: const [JoMenuItem(value: 'a', label: 'A')], onSelected: (_) {}, semanticLabel: 'Options'),
+          ])),
+        ),
+      ));
+      await tester.pump();
+      expect(_iconButtonLabelled('Ignorer'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^Commande')), findsOneWidget);
+      for (final label in ['Précédent', 'Import', 'Envoi', 'Voir', 'Vider', 'Options']) {
+        expect(find.bySemanticsLabel(label), findsWidgets, reason: label);
+      }
+      expect(find.textContaining('Jeton (si tu veux)', findRichText: true), findsOneWidget);
+      for (final label in ['Back', 'Progress', 'Show', 'Clear', 'More actions']) {
+        expect(find.bySemanticsLabel(label), findsNothing, reason: label);
+      }
+      expect(find.bySemanticsLabel(RegExp('Search|Close')), findsNothing);
     });
   });
 }

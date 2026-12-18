@@ -4,6 +4,23 @@ Toutes les évolutions notables de `joachim_ui`. Format : [Keep a Changelog](htt
 
 ## [Non publié]
 
+## [0.2.2] - 2026-12-18
+
+### Ajouté
+- `JoachimLocalizations` : libellés par défaut des composants (lecteurs d'écran, infobulles) en français et en anglais, français par défaut. Constantes `JoachimLocalizations.fr` / `.en`, `forLocale()`, `of(context)`, `supportedLocales` et `delegate` (facultatif).
+
+### Corrigé
+- Les libellés par défaut n'étaient qu'en français : une app en anglais qui ne les surchargeait pas faisait entendre du français aux utilisateurs de TalkBack / VoiceOver. Ils suivent maintenant la langue de l'app, **sans rien changer côté app** : sans délégué enregistré, la langue vient de la locale (`Localizations.maybeLocaleOf`) ; `en` → anglais, toute autre langue (ou aucune) → français.
+- Concernés : `JoTopBar.backLabel` (Retour / Back), `JoToast.closeLabel` (Fermer / Close), `semanticLabel` de `JoTailProgress` et `JoLinearProgress` (Progression / Progress), `JoTextField.showLabel` / `hideLabel` (Afficher / Show, Masquer / Hide) et `optionalLabel` ((facultatif) / (optional), visible), `JoPromptInput.semanticLabel` / `clearLabel` (Rechercher / Search, Effacer / Clear), `JoMenuButton.semanticLabel` (Plus d'actions / More actions).
+- Ces paramètres deviennent optionnels (`String?`, `null` par défaut = libellé traduit). Passer un texte fonctionne comme avant et a toujours la priorité.
+
+### À savoir
+- Une app française qui n'a jamais configuré sa locale tourne en `en_US` (défaut de `MaterialApp`) et aura donc les libellés anglais. Pour garder le français : `locale: const Locale('fr')`, `supportedLocales` et `localizationsDelegates: [...GlobalMaterialLocalizations.delegates, JoachimLocalizations.delegate]` (voir le README), ou passer les libellés explicitement.
+- La galerie (`example/`) est configurée en français : goldens inchangés.
+
+### Tests
+- Nouveaux tests : libellés par défaut en anglais et en français, avec et sans délégué, repli sur le français (allemand, aucune `Localizations`), priorité des libellés explicites. Les tests existants des boutons « Effacer » et « Afficher » tournent dans une app configurée en français.
+
 ## [0.2.1] - 2026-12-16
 
 ### Corrigé
