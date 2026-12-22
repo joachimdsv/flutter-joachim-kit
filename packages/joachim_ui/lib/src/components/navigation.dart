@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/icons.dart';
+import '../foundation/localizations.dart';
 import '../foundation/pressable.dart';
 import '../foundation/theme.dart';
 import '../foundation/tokens.g.dart';
@@ -46,12 +47,13 @@ class JoTabs<T> extends StatelessWidget {
                 scaleOnPress: false,
                 builder: (context, s) {
                   final on = tab.value == value;
-                  return SizedBox(
-                    height: 44,
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
                     child: Stack(
+                      alignment: AlignmentDirectional.centerStart,
                       children: [
-                        Center(
-                          widthFactor: 1,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: JoachimSpace.s2),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -111,6 +113,8 @@ class JoNavLink {
 ///
 /// - The title (and subtitle) are truncated instead of overflowing; links
 ///   are hidden below 600px wide, so two actions fit on a 360dp phone.
+/// - The text follows the system font size up to ×2 (×1.5 with a
+///   subtitle), the most that fits in 64px.
 /// - A back button appears automatically when the route can be popped
 ///   (`showBack: null`); [onBack] overrides what it does.
 class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
@@ -124,7 +128,7 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.showMascot = true,
     this.showBack,
     this.onBack,
-    this.backLabel = 'Retour',
+    this.backLabel,
     this.showCaret = true,
   });
 
@@ -146,7 +150,9 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Defaults to `Navigator.maybePop`.
   final VoidCallback? onBack;
-  final String backLabel;
+
+  /// Defaults to [JoachimLocalizations.back] (« Retour », “Back”).
+  final String? backLabel;
   final bool showCaret;
 
   @override
@@ -162,7 +168,7 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
     if (lead == null && back) {
       lead = JoIconButton(
         icon: const JoIcon(JoachimIcons.arrowLeft),
-        semanticLabel: backLabel,
+        semanticLabel: backLabel ?? JoachimLocalizations.of(context).back,
         onPressed: onBack ?? () => Navigator.of(context).maybePop(),
       );
     } else if (lead == null && showMascot) {
@@ -201,47 +207,58 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
 
     return Material(
       color: jo.bg,
-      child: SafeArea(
-        bottom: false,
-        child: Container(
-          height: 64,
-          padding: EdgeInsets.only(left: back && leading == null ? JoachimSpace.s2 : JoachimSpace.s4, right: JoachimSpace.s2),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: jo.line))),
-          child: LayoutBuilder(builder: (context, c) {
-            final showLinks = links.isNotEmpty && c.maxWidth >= 600;
-            return Row(
-              children: [
-                if (lead != null) ...[lead, const SizedBox(width: JoachimSpace.s2)],
-                Flexible(child: titleBlock),
-                if (showLinks) ...[
-                  const SizedBox(width: JoachimSpace.s6),
-                  for (final l in links)
-                    Padding(
-                      padding: const EdgeInsets.only(right: JoachimSpace.s1),
-                      child: JoPressable(
-                        onTap: l.onTap,
-                        semanticLabel: l.label,
-                        selected: l.active,
-                        scaleOnPress: false,
-                        builder: (context, s) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: l.active || s.hovered ? jo.surface2 : jo.surface2.withValues(alpha: 0),
-                            borderRadius: JoachimShapes.pill,
+      // The bar keeps its 64px height (it is its preferredSize): its text
+      // follows the system font size up to what fits, ×2 for the title
+      // alone, ×1.5 with a subtitle.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: subtitle == null ? 2.0 : 1.5,
+        child: SafeArea(
+          bottom: false,
+          child: Container(
+            height: 64,
+            padding: EdgeInsets.only(left: back && leading == null ? JoachimSpace.s2 : JoachimSpace.s4, right: JoachimSpace.s2),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: jo.line))),
+            child: LayoutBuilder(builder: (context, c) {
+              final showLinks = links.isNotEmpty && c.maxWidth >= 600;
+              return Row(
+                children: [
+                  if (lead != null) ...[lead, const SizedBox(width: JoachimSpace.s2)],
+                  Flexible(child: titleBlock),
+                  if (showLinks) ...[
+                    const SizedBox(width: JoachimSpace.s6),
+                    for (final l in links)
+                      Padding(
+                        padding: const EdgeInsets.only(right: JoachimSpace.s1),
+                        child: JoPressable(
+                          onTap: l.onTap,
+                          semanticLabel: l.label,
+                          selected: l.active,
+                          scaleOnPress: false,
+                          builder: (context, s) => AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            constraints: const BoxConstraints(minHeight: 42),
+                            padding: const EdgeInsets.symmetric(horizontal: JoachimSpace.s3, vertical: JoachimSpace.s1),
+                            decoration: BoxDecoration(
+                              color: l.active || s.hovered ? jo.surface2 : jo.surface2.withValues(alpha: 0),
+                              borderRadius: JoachimShapes.pill,
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Text(l.label,
+                                  style: JoachimTypeScale.body.copyWith(
+                                      fontWeight: FontWeight.w600, color: l.active || s.hovered ? jo.ink : jo.inkMuted)),
+                            ),
                           ),
-                          child: Text(l.label,
-                              style: JoachimTypeScale.body.copyWith(
-                                  fontWeight: FontWeight.w600, color: l.active || s.hovered ? jo.ink : jo.inkMuted)),
                         ),
                       ),
-                    ),
+                  ],
+                  const Spacer(),
+                  for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: JoachimSpace.s1), a],
                 ],
-                const Spacer(),
-                for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(width: JoachimSpace.s1), a],
-              ],
-            );
-          }),
+              );
+            }),
+          ),
         ),
       ),
     );

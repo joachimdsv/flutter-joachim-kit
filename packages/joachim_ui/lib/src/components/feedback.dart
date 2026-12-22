@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/icons.dart';
+import '../foundation/localizations.dart';
 import '../foundation/theme.dart';
 import '../foundation/tokens.g.dart';
 import '../mascot/mascot.dart';
@@ -29,8 +30,8 @@ extension on JoTone {
       };
 }
 
-/// Short status label (caption, 24px pill). Truncated with an ellipsis
-/// when the space is too small.
+/// Short status label (caption, 24px pill, taller with large system font
+/// sizes). Truncated with an ellipsis when the space is too small.
 class JoBadge extends StatelessWidget {
   const JoBadge(this.label, {super.key, this.tone = JoTone.neutral, this.dot = false});
 
@@ -44,8 +45,8 @@ class JoBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg) = tone.colors(context.jo);
     return Container(
-      height: 24,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      constraints: const BoxConstraints(minHeight: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: JoachimShapes.pill),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -79,7 +80,7 @@ class JoToast extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.onClose,
-    this.closeLabel = 'Fermer',
+    this.closeLabel,
   });
 
   final String title;
@@ -91,7 +92,9 @@ class JoToast extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final VoidCallback? onClose;
-  final String closeLabel;
+
+  /// Defaults to [JoachimLocalizations.close] (« Fermer », “Close”).
+  final String? closeLabel;
 
   JoachimPose get _pose =>
       pose ??
@@ -153,7 +156,7 @@ class JoToast extends StatelessWidget {
                 child: Text(actionLabel!),
               ),
             if (onClose != null)
-              JoIconButton(icon: const JoIcon(JoachimIcons.x), semanticLabel: closeLabel, onPressed: onClose),
+              JoIconButton(icon: const JoIcon(JoachimIcons.x), semanticLabel: closeLabel ?? JoachimLocalizations.of(context).close, onPressed: onClose),
           ],
         ),
       ),
@@ -390,12 +393,15 @@ class JoBanner extends StatelessWidget {
 /// Progress bar filled with `sage` and striped with `sage-ring`, like
 /// Joachim's ringed tail. The rings scroll while waiting.
 class JoTailProgress extends StatefulWidget {
-  const JoTailProgress({super.key, this.value, this.label, this.semanticLabel = 'Progression'});
+  const JoTailProgress({super.key, this.value, this.label, this.semanticLabel});
 
   /// 0.0 – 1.0, or `null` for indeterminate.
   final double? value;
   final String? label;
-  final String semanticLabel;
+
+  /// Used when [label] is null. Defaults to [JoachimLocalizations.progress]
+  /// (« Progression », “Progress”).
+  final String? semanticLabel;
 
   @override
   State<JoTailProgress> createState() => _JoTailProgressState();
@@ -446,7 +452,7 @@ class _JoTailProgressState extends State<JoTailProgress> with TickerProviderStat
     final v = widget.value?.clamp(0.0, 1.0);
     final percent = v == null ? null : (v * 100).round();
     return Semantics(
-      label: widget.label ?? widget.semanticLabel,
+      label: widget.label ?? widget.semanticLabel ?? JoachimLocalizations.of(context).progress,
       value: percent == null ? null : '$percent %',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -541,10 +547,12 @@ class _TailPainter extends CustomPainter {
 /// Thin 4px progress bar (in a card, under a top bar, in a list row).
 /// `value` 0.0 – 1.0, or `null` for indeterminate.
 class JoLinearProgress extends StatelessWidget {
-  const JoLinearProgress({super.key, this.value, this.semanticLabel = 'Progression', this.color});
+  const JoLinearProgress({super.key, this.value, this.semanticLabel, this.color});
 
   final double? value;
-  final String semanticLabel;
+
+  /// Defaults to [JoachimLocalizations.progress] (« Progression », “Progress”).
+  final String? semanticLabel;
 
   /// Defaults to `sage`.
   final Color? color;
@@ -554,7 +562,7 @@ class JoLinearProgress extends StatelessWidget {
     final jo = context.jo;
     final v = value?.clamp(0.0, 1.0);
     return Semantics(
-      label: semanticLabel,
+      label: semanticLabel ?? JoachimLocalizations.of(context).progress,
       value: v == null ? null : '${(v * 100).round()} %',
       child: ExcludeSemantics(
         child: LinearProgressIndicator(

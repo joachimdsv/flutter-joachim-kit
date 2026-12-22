@@ -15,6 +15,36 @@ Toutes les évolutions notables de `joachim_ui`. Format : [Keep a Changelog](htt
 ### Ajouté
 - Couleurs de la palette oakim dans les tokens : `context.jo.sousBois`, `.sable`, `.seve`, `.soleil`, `.feuille`, `.braise`, `.baie`, plus `warning`, `warningText`, `warningSoft`.
 
+## [0.2.2] - 2026-12-18
+
+### Ajouté
+- `JoachimLocalizations` : libellés par défaut des composants (lecteurs d'écran, infobulles) en français et en anglais, français par défaut. Constantes `JoachimLocalizations.fr` / `.en`, `forLocale()`, `of(context)`, `supportedLocales` et `delegate` (facultatif).
+
+### Corrigé
+- Les libellés par défaut n'étaient qu'en français : une app en anglais qui ne les surchargeait pas faisait entendre du français aux utilisateurs de TalkBack / VoiceOver. Ils suivent maintenant la langue de l'app, **sans rien changer côté app** : sans délégué enregistré, la langue vient de la locale (`Localizations.maybeLocaleOf`) ; `en` → anglais, toute autre langue (ou aucune) → français.
+- Concernés : `JoTopBar.backLabel` (Retour / Back), `JoToast.closeLabel` (Fermer / Close), `semanticLabel` de `JoTailProgress` et `JoLinearProgress` (Progression / Progress), `JoTextField.showLabel` / `hideLabel` (Afficher / Show, Masquer / Hide) et `optionalLabel` ((facultatif) / (optional), visible), `JoPromptInput.semanticLabel` / `clearLabel` (Rechercher / Search, Effacer / Clear), `JoMenuButton.semanticLabel` (Plus d'actions / More actions).
+- Ces paramètres deviennent optionnels (`String?`, `null` par défaut = libellé traduit). Passer un texte fonctionne comme avant et a toujours la priorité.
+
+### À savoir
+- Une app française qui n'a jamais configuré sa locale tourne en `en_US` (défaut de `MaterialApp`) et aura donc les libellés anglais. Pour garder le français : `locale: const Locale('fr')`, `supportedLocales` et `localizationsDelegates: [...GlobalMaterialLocalizations.delegates, JoachimLocalizations.delegate]` (voir le README), ou passer les libellés explicitement.
+- La galerie (`example/`) est configurée en français : goldens inchangés.
+
+### Tests
+- Nouveaux tests : libellés par défaut en anglais et en français, avec et sans délégué, repli sur le français (allemand, aucune `Localizations`), priorité des libellés explicites. Les tests existants des boutons « Effacer » et « Afficher » tournent dans une app configurée en français.
+
+## [0.2.1] - 2026-12-16
+
+### Corrigé
+- Accessibilité : les composants supportent les grandes tailles de police système (`TextScaler`). Plus de débordement ni de texte coupé à 360 dp aux échelles 1.3, 1.5 et 2.0, dans les deux thèmes. L'apparence à l'échelle 1.0 ne change pas.
+- `JoButton`, `JoChip`, `JoBadge`, `JoSegmentedControl`, `JoTabs`, `JoTextField` (une ligne) et `JoPromptInput` : la hauteur (44, 36, 24, 36, 44, 48, 48 px) devient une hauteur minimale ; le composant grandit avec le texte au lieu de le couper.
+- `JoTopBar` : garde ses 64 px (sa `preferredSize`) ; son texte suit la taille système jusqu'à ×2, ×1.5 avec un sous-titre (débordait à ×2). Les liens (≥ 600 dp) ne débordent plus non plus.
+- `JoCountBadge` (compteurs de `JoIconButton` et `JoTabBar`) : hauteur minimale de 18 px, texte limité à ×1.5 (posé sur une icône de taille fixe).
+- `JoAvatar` : les initiales ne suivent plus la taille système (elles étaient coupées dès ×1.5) ; le nom reste le libellé accessible.
+
+### Tests
+- Le test « nothing overflows at 360 dp » tourne aux échelles 1.0, 1.3, 1.5 et 2.0 dans les deux thèmes, et détecte aussi le texte coupé verticalement. Nouveaux tests : tous les composants à 360 dp, `JoTopBar` avec liens à 800 dp, croissance des hauteurs avec le texte.
+- Nouveau golden de la galerie à l'échelle 2.0 (thème sombre) : `example/test/goldens/gallery_dark_text_scale_2.png`. Les goldens à 1.0 sont inchangés.
+
 ## [0.2.0] - 2026-12-12
 
 ### Modifié (cassant)

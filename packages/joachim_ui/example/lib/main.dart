@@ -27,6 +27,10 @@ class _GalleryAppState extends State<GalleryApp> {
       theme: JoachimTheme.light(),
       darkTheme: JoachimTheme.dark(),
       themeMode: _mode,
+      // French gallery: French default labels (screen readers, tooltips).
+      locale: const Locale('fr'),
+      supportedLocales: JoachimLocalizations.supportedLocales,
+      localizationsDelegates: const [...GlobalMaterialLocalizations.delegates, JoachimLocalizations.delegate],
       home: GalleryPage(
         mode: _mode,
         onMode: (m) => setState(() => _mode = m),

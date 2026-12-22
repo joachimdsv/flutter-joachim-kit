@@ -18,6 +18,7 @@ export 'src/components/inputs.dart';
 export 'src/components/navigation.dart';
 export 'src/components/overlays.dart';
 export 'src/foundation/icons.dart';
+export 'src/foundation/localizations.dart';
 export 'src/foundation/pressable.dart';
 export 'src/foundation/theme.dart';
 export 'src/foundation/tokens.g.dart';
