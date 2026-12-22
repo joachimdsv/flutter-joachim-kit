@@ -24,7 +24,7 @@ extension on JoTone {
         JoTone.neutral => (jo.surface3, jo.ink),
         JoTone.info => (jo.infoSoft, jo.infoText),
         JoTone.success => (jo.sageSoft, jo.sageText),
-        JoTone.warning => (jo.amberSoft, jo.amberText),
+        JoTone.warning => (jo.warningSoft, jo.warningText),
         JoTone.danger => (jo.dangerSoft, jo.dangerText),
       };
 }

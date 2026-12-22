@@ -152,7 +152,7 @@ String _shadow(String css) {
       'color: Color.fromRGBO(${c[0]}, ${c[1]}, ${c[2]}, ${_num(a)}))';
 }
 
-const _fontFamilies = {'display': 'BricolageGrotesque', 'sans': 'Figtree', 'mono': 'JetBrainsMono'};
+const _fontFamilies = {'display': 'Outfit', 'sans': 'Figtree', 'mono': 'JetBrainsMono'};
 
 // ---------------------------------------------------------------- Dart
 

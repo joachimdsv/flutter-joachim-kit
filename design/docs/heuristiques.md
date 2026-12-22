@@ -12,7 +12,7 @@ Les 10 heuristiques d'utilisabilité de Jakob Nielsen, traduites en règles conc
 - **2 – 10 s** : Mascot `state="loading"` (ou `thinking`, `searching`) + une phrase qui dit ce qui se passe.
 - **> 10 s** : TailProgress déterminée avec pourcentage, et l'utilisateur peut quitter l'écran.
 - Toute action sans effet visible sur place est confirmée par un Toast.
-- Où suis-je ? Onglet actif de TabBar (pilule ambre), lien actif de TopBar (`aria-current`), titre d'écran toujours visible.
+- Où suis-je ? Onglet actif de TabBar (pilule d'accent), lien actif de TopBar (`aria-current`), titre d'écran toujours visible.
 - Hors ligne : Banner persistante + Mascot `offline` dans les zones vides.
 
 ## 2. Correspondance avec le monde réel
@@ -79,7 +79,7 @@ Les 10 heuristiques d'utilisabilité de Jakob Nielsen, traduites en règles conc
 *Chaque élément en plus fait concurrence aux éléments utiles.*
 
 - Une idée par écran, une action principale, une mascotte au maximum.
-- Surfaces sombres et calmes : la couleur est réservée à l'action (ambre) et aux statuts.
+- Surfaces calmes (Sable ou Sous-bois) : la couleur est réservée à l'action (Sève / Sous-bois) et aux statuts.
 - Hiérarchie par la typographie et l'espace avant les traits et les ombres. Pas de carte dans une carte.
 - La mascotte disparaît des écrans de travail intense.
 - Pas de dégradés décoratifs, pas d'emoji, pas de bordure colorée à gauche des cartes.

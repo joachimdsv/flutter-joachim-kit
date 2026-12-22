@@ -21,4 +21,4 @@ Récupérer une version précise sans npm :
 `https://raw.githubusercontent.com/joachimdsv/flutter-joachim-kit/v0.1.0/packages/joachim_tokens_css/joachim-tokens.css`
 (le dépôt doit être public pour ce lien ; sinon, copie le fichier ou ajoute un `package.json` pour l'installer via npm + git).
 
-Les polices ne sont pas incluses : charge Bricolage Grotesque, Figtree et JetBrains Mono (Google Fonts ou `design/fonts/`).
+Les polices ne sont pas incluses : charge Outfit, Figtree et JetBrains Mono (Google Fonts ou `design/fonts/`).

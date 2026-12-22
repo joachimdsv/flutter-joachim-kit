@@ -272,7 +272,7 @@ class JoAvatar extends StatelessWidget {
               child: image == null
                   ? ExcludeSemantics(
                       child: Text(initials,
-                          style: JoachimTypeScale.label.copyWith(fontSize: font, height: 1, fontWeight: FontWeight.w700, color: jo.onAmber)),
+                          style: JoachimTypeScale.label.copyWith(fontSize: font, height: 1, fontWeight: FontWeight.w700, color: jo.sousBois)),
                     )
                   : null,
             ),

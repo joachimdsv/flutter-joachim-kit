@@ -4,8 +4,8 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Version of `design/tokens.json` these values come from.
-const String joachimTokensName = 'Joachim';
-const int joachimTokensVersion = 1;
+const String joachimTokensName = 'oakim';
+const int joachimTokensVersion = 2;
 
 /// Every themed token of the Joachim design system (colors and shadows).
 ///
@@ -32,6 +32,9 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
     required this.sageRing,
     required this.sageText,
     required this.sageSoft,
+    required this.warning,
+    required this.warningText,
+    required this.warningSoft,
     required this.fur,
     required this.cream,
     required this.danger,
@@ -42,17 +45,24 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
     required this.infoSoft,
     required this.focus,
     required this.scrim,
+    required this.sousBois,
+    required this.sable,
+    required this.seve,
+    required this.soleil,
+    required this.feuille,
+    required this.braise,
+    required this.baie,
     required this.shadow1,
     required this.shadow2,
     required this.shadow3,
   });
 
   final Brightness brightness;
-  /// Fond de page. Le thème sombre est le thème principal : la mascotte a été dessinée pour lui.
+  /// Fond de page. Clair = Sable, le fond par défaut de la marque ; sombre = Sous-bois profond.
   final Color bg;
   /// Cartes, champs, feuilles et dialogues posés sur bg.
   final Color surface1;
-  /// Surfaces tonales : boutons secondaires, bulles, survols, contrôle segmenté.
+  /// Surfaces tonales : boutons secondaires, bulles, survols, contrôle segmenté. En sombre, c'est le Sous-bois de la marque.
   final Color surface2;
   /// Surface la plus haute : toasts, pistes de progression, puces de compteur. ink-subtle n'y est PAS lisible.
   final Color surface3;
@@ -60,23 +70,23 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
   final Color line;
   /// Contours des contrôles interactifs (champs, cases, chips) : ≥3:1 sur bg, surface-1 et surface-2.
   final Color lineStrong;
-  /// Texte principal. ≥11:1 sur toutes les surfaces, dans les deux thèmes.
+  /// Texte principal : Sable sur sombre, Sous-bois sur clair. ≥8:1 sur toutes les surfaces.
   final Color ink;
-  /// Texte secondaire, descriptions, labels d'onglets inactifs. ≥5.6:1 sur toutes les surfaces.
+  /// Texte secondaire, descriptions, labels d'onglets inactifs. ≥5.6:1 sur bg, surface-1, surface-2.
   final Color inkMuted;
   /// Placeholders, métadonnées. ≥4.6:1 sur bg, surface-1, surface-2 ; à éviter sur surface-3.
   final Color inkSubtle;
-  /// L'ambre des oreilles de Joachim. Fonds d'action principale, indicateurs actifs, caret. Jamais pour du texte en thème clair (utiliser amber-text).
+  /// Couleur d'action (le nom vient de la v1). Sombre : Sève ; clair : Sous-bois, comme les boutons de la marque. Fonds d'action principale, indicateurs actifs, caret.
   final Color amber;
   /// Survol des actions principales.
   final Color amberHover;
-  /// Texte et icônes ambrés (liens, eyebrows, signe du prompt). ≥5.1:1 sur bg, surface-1, surface-2.
+  /// Texte et icônes d'accent (liens, eyebrows, signe du prompt). ≥5.8:1 sur bg, surface-1, surface-2.
   final Color amberText;
-  /// Fond teinté ambre : chip sélectionnée, onglet actif de TabBar, halo de focus, badge warning.
+  /// Fond teinté d'accent : chip sélectionnée, onglet actif de TabBar, halo de focus.
   final Color amberSoft;
-  /// Texte et icônes posés sur amber (8.7:1). Jamais de blanc sur l'ambre.
+  /// Texte et icônes posés sur amber : Sous-bois sur Sève (6.9:1), Sable sur Sous-bois (9.9:1).
   final Color onAmber;
-  /// Le vert de la queue. Succès, statut en ligne, remplissage de TailProgress.
+  /// Feuille. Succès, statut en ligne, remplissage de TailProgress.
   final Color sage;
   /// Les anneaux de la queue : rayures de TailProgress uniquement.
   final Color sageRing;
@@ -84,19 +94,25 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
   final Color sageText;
   /// Fond des badges et bannières de succès.
   final Color sageSoft;
-  /// Pelage de Joachim. Avatars par défaut, illustrations ; texte dessus = on-amber.
+  /// Soleil. Fond d'avertissement ; texte dessus = Sous-bois (4.7:1).
+  final Color warning;
+  /// Texte d'avertissement. ≥5.6:1 sur bg, surface-1, surface-2.
+  final Color warningText;
+  /// Fond des badges et bannières d'avertissement.
+  final Color warningSoft;
+  /// Pelage de Joachim. Avatars par défaut, illustrations ; texte dessus = Sous-bois.
   final Color fur;
-  /// Touffes et visage de Joachim. Accents graphiques sur fond sombre.
+  /// Sable. Accents graphiques clairs sur fond sombre.
   final Color cream;
-  /// Fond d'action destructive et contour de champ en erreur.
+  /// Fond d'action destructive et contour de champ en erreur (Braise en sombre, Baie en clair).
   final Color danger;
   /// Texte d'erreur. ≥5:1 sur bg, surface-1, surface-2 et danger-soft.
   final Color dangerText;
   /// Fond des bannières et badges d'erreur.
   final Color dangerSoft;
-  /// Texte posé sur danger (7.4:1 sombre, 5.8:1 clair).
+  /// Texte posé sur danger.
   final Color onDanger;
-  /// Texte et icônes d'information. Le bleu se distingue de l'ambre par la luminosité, pas seulement la teinte.
+  /// Texte et icônes d'information.
   final Color infoText;
   /// Fond des bannières et badges d'information.
   final Color infoSoft;
@@ -104,6 +120,20 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
   final Color focus;
   /// Voile derrière dialogues et feuilles.
   final Color scrim;
+  /// Palette oakim. Couleur principale : titres, textes, grands fonds.
+  final Color sousBois;
+  /// Palette oakim. Fond clair par défaut.
+  final Color sable;
+  /// Palette oakim. Le code : branches, boutons, liens sur fond sombre.
+  final Color seve;
+  /// Palette oakim. Illustrations et accents.
+  final Color soleil;
+  /// Palette oakim. Illustrations, grands titres.
+  final Color feuille;
+  /// Palette oakim. Illustrations et accents.
+  final Color braise;
+  /// Palette oakim. Illustrations, alertes.
+  final Color baie;
   /// Segment actif, élévation minimale.
   final List<BoxShadow> shadow1;
   /// Survol de carte, FAB.
@@ -114,34 +144,44 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
   /// Theme "Sombre" (`dark`). Reference theme.
   static const JoachimTokens dark = JoachimTokens(
     brightness: Brightness.dark,
-    bg: Color(0xFF141312),
-    surface1: Color(0xFF1D1B1A),
-    surface2: Color(0xFF272423),
-    surface3: Color(0xFF322E2C),
-    line: Color(0xFF34302D),
-    lineStrong: Color(0xFF7E756B),
-    ink: Color(0xFFF6EEDF),
-    inkMuted: Color(0xFFB3AA9E),
-    inkSubtle: Color(0xFF958C80),
-    amber: Color(0xFFEDAE45),
-    amberHover: Color(0xFFF3BE62),
-    amberText: Color(0xFFEDAE45),
-    amberSoft: Color(0x29EDAE45),
-    onAmber: Color(0xFF1F1B19),
-    sage: Color(0xFF9DA584),
-    sageRing: Color(0xFF7A8364),
-    sageText: Color(0xFFB5BC9D),
-    sageSoft: Color(0x299DA584),
+    bg: Color(0xFF072621),
+    surface1: Color(0xFF0B332C),
+    surface2: Color(0xFF0E4437),
+    surface3: Color(0xFF145042),
+    line: Color(0xFF1C4F43),
+    lineStrong: Color(0xFF6F9A88),
+    ink: Color(0xFFFFF1DA),
+    inkMuted: Color(0xFFCBD8C8),
+    inkSubtle: Color(0xFFA3B9AB),
+    amber: Color(0xFFFFC23D),
+    amberHover: Color(0xFFFFD06A),
+    amberText: Color(0xFFFFC23D),
+    amberSoft: Color(0x29FFC23D),
+    onAmber: Color(0xFF0E4437),
+    sage: Color(0xFF4FB283),
+    sageRing: Color(0xFF2E8B62),
+    sageText: Color(0xFF8EDCB0),
+    sageSoft: Color(0x294FB283),
+    warning: Color(0xFFFF8A2E),
+    warningText: Color(0xFFFFB073),
+    warningSoft: Color(0x29FF8A2E),
     fur: Color(0xFFD3BC95),
-    cream: Color(0xFFFBF7EF),
-    danger: Color(0xFFF2927A),
-    dangerText: Color(0xFFF2927A),
-    dangerSoft: Color(0x24F2927A),
-    onDanger: Color(0xFF1F1B19),
-    infoText: Color(0xFF94BEDF),
-    infoSoft: Color(0x2494BEDF),
-    focus: Color(0xFFEDAE45),
-    scrim: Color(0xB30A0909),
+    cream: Color(0xFFFFF1DA),
+    danger: Color(0xFFFF9580),
+    dangerText: Color(0xFFFF9580),
+    dangerSoft: Color(0x24FF9580),
+    onDanger: Color(0xFF072621),
+    infoText: Color(0xFFA6D0EE),
+    infoSoft: Color(0x24A6D0EE),
+    focus: Color(0xFFFFC23D),
+    scrim: Color(0xB3020F0D),
+    sousBois: Color(0xFF0E4437),
+    sable: Color(0xFFFFF1DA),
+    seve: Color(0xFFFFC23D),
+    soleil: Color(0xFFFF8A2E),
+    feuille: Color(0xFF2E8B62),
+    braise: Color(0xFFEE5B3A),
+    baie: Color(0xFFC93A55),
     shadow1: [BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color.fromRGBO(0, 0, 0, 0.4))],
     shadow2: [BoxShadow(offset: Offset(0, 8), blurRadius: 24, color: Color.fromRGBO(0, 0, 0, 0.45))],
     shadow3: [BoxShadow(offset: Offset(0, 24), blurRadius: 48, color: Color.fromRGBO(0, 0, 0, 0.55))],
@@ -150,37 +190,47 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
   /// Theme "Clair" (`light`).
   static const JoachimTokens light = JoachimTokens(
     brightness: Brightness.light,
-    bg: Color(0xFFFBF7EF),
-    surface1: Color(0xFFFFFFFF),
-    surface2: Color(0xFFF4EEE3),
-    surface3: Color(0xFFEAE2D3),
-    line: Color(0xFFE4DACA),
-    lineStrong: Color(0xFF857A6B),
-    ink: Color(0xFF1F1B19),
-    inkMuted: Color(0xFF5E564D),
-    inkSubtle: Color(0xFF71675B),
-    amber: Color(0xFFEDAE45),
-    amberHover: Color(0xFFE19E2E),
-    amberText: Color(0xFF8A5A0B),
-    amberSoft: Color(0x33EDAE45),
-    onAmber: Color(0xFF1F1B19),
-    sage: Color(0xFF9DA584),
-    sageRing: Color(0xFF7A8364),
-    sageText: Color(0xFF566042),
-    sageSoft: Color(0x339DA584),
+    bg: Color(0xFFFFF1DA),
+    surface1: Color(0xFFFFF9EE),
+    surface2: Color(0xFFFAE9CB),
+    surface3: Color(0xFFF2DDB7),
+    line: Color(0xFFEBD6B0),
+    lineStrong: Color(0xFF6A877D),
+    ink: Color(0xFF0E4437),
+    inkMuted: Color(0xFF3B5D53),
+    inkSubtle: Color(0xFF4E6C65),
+    amber: Color(0xFF0E4437),
+    amberHover: Color(0xFF185C4B),
+    amberText: Color(0xFF17654A),
+    amberSoft: Color(0x1F0E4437),
+    onAmber: Color(0xFFFFF1DA),
+    sage: Color(0xFF2E8B62),
+    sageRing: Color(0xFF1F6B4B),
+    sageText: Color(0xFF1B6645),
+    sageSoft: Color(0x242E8B62),
+    warning: Color(0xFFFF8A2E),
+    warningText: Color(0xFF94450A),
+    warningSoft: Color(0x29FF8A2E),
     fur: Color(0xFFD3BC95),
-    cream: Color(0xFFFBF7EF),
-    danger: Color(0xFFB23E1F),
-    dangerText: Color(0xFFB23E1F),
-    dangerSoft: Color(0x1AB23E1F),
+    cream: Color(0xFFFFF1DA),
+    danger: Color(0xFFB32E48),
+    dangerText: Color(0xFFB32E48),
+    dangerSoft: Color(0x1AB32E48),
     onDanger: Color(0xFFFFFFFF),
-    infoText: Color(0xFF2C6390),
-    infoSoft: Color(0x1A2C6390),
-    focus: Color(0xFFB87A12),
-    scrim: Color(0x661F1B19),
-    shadow1: [BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color.fromRGBO(31, 27, 25, 0.08))],
-    shadow2: [BoxShadow(offset: Offset(0, 8), blurRadius: 24, color: Color.fromRGBO(31, 27, 25, 0.1))],
-    shadow3: [BoxShadow(offset: Offset(0, 24), blurRadius: 48, color: Color.fromRGBO(31, 27, 25, 0.16))],
+    infoText: Color(0xFF285D88),
+    infoSoft: Color(0x1A285D88),
+    focus: Color(0xFF2E8B62),
+    scrim: Color(0x660E4437),
+    sousBois: Color(0xFF0E4437),
+    sable: Color(0xFFFFF1DA),
+    seve: Color(0xFFFFC23D),
+    soleil: Color(0xFFFF8A2E),
+    feuille: Color(0xFF2E8B62),
+    braise: Color(0xFFEE5B3A),
+    baie: Color(0xFFC93A55),
+    shadow1: [BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color.fromRGBO(14, 68, 55, 0.08))],
+    shadow2: [BoxShadow(offset: Offset(0, 8), blurRadius: 24, color: Color.fromRGBO(14, 68, 55, 0.1))],
+    shadow3: [BoxShadow(offset: Offset(0, 24), blurRadius: 48, color: Color.fromRGBO(14, 68, 55, 0.16))],
   );
 
   @override
@@ -204,6 +254,9 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
     Color? sageRing,
     Color? sageText,
     Color? sageSoft,
+    Color? warning,
+    Color? warningText,
+    Color? warningSoft,
     Color? fur,
     Color? cream,
     Color? danger,
@@ -214,6 +267,13 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
     Color? infoSoft,
     Color? focus,
     Color? scrim,
+    Color? sousBois,
+    Color? sable,
+    Color? seve,
+    Color? soleil,
+    Color? feuille,
+    Color? braise,
+    Color? baie,
     List<BoxShadow>? shadow1,
     List<BoxShadow>? shadow2,
     List<BoxShadow>? shadow3,
@@ -238,6 +298,9 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
       sageRing: sageRing ?? this.sageRing,
       sageText: sageText ?? this.sageText,
       sageSoft: sageSoft ?? this.sageSoft,
+      warning: warning ?? this.warning,
+      warningText: warningText ?? this.warningText,
+      warningSoft: warningSoft ?? this.warningSoft,
       fur: fur ?? this.fur,
       cream: cream ?? this.cream,
       danger: danger ?? this.danger,
@@ -248,6 +311,13 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
       infoSoft: infoSoft ?? this.infoSoft,
       focus: focus ?? this.focus,
       scrim: scrim ?? this.scrim,
+      sousBois: sousBois ?? this.sousBois,
+      sable: sable ?? this.sable,
+      seve: seve ?? this.seve,
+      soleil: soleil ?? this.soleil,
+      feuille: feuille ?? this.feuille,
+      braise: braise ?? this.braise,
+      baie: baie ?? this.baie,
       shadow1: shadow1 ?? this.shadow1,
       shadow2: shadow2 ?? this.shadow2,
       shadow3: shadow3 ?? this.shadow3,
@@ -277,6 +347,9 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
       sageRing: Color.lerp(sageRing, other.sageRing, t)!,
       sageText: Color.lerp(sageText, other.sageText, t)!,
       sageSoft: Color.lerp(sageSoft, other.sageSoft, t)!,
+      warning: Color.lerp(warning, other.warning, t)!,
+      warningText: Color.lerp(warningText, other.warningText, t)!,
+      warningSoft: Color.lerp(warningSoft, other.warningSoft, t)!,
       fur: Color.lerp(fur, other.fur, t)!,
       cream: Color.lerp(cream, other.cream, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
@@ -287,6 +360,13 @@ class JoachimTokens extends ThemeExtension<JoachimTokens> {
       infoSoft: Color.lerp(infoSoft, other.infoSoft, t)!,
       focus: Color.lerp(focus, other.focus, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
+      sousBois: Color.lerp(sousBois, other.sousBois, t)!,
+      sable: Color.lerp(sable, other.sable, t)!,
+      seve: Color.lerp(seve, other.seve, t)!,
+      soleil: Color.lerp(soleil, other.soleil, t)!,
+      feuille: Color.lerp(feuille, other.feuille, t)!,
+      braise: Color.lerp(braise, other.braise, t)!,
+      baie: Color.lerp(baie, other.baie, t)!,
       shadow1: BoxShadow.lerpList(shadow1, other.shadow1, t)!,
       shadow2: BoxShadow.lerpList(shadow2, other.shadow2, t)!,
       shadow3: BoxShadow.lerpList(shadow3, other.shadow3, t)!,
@@ -355,57 +435,57 @@ abstract final class JoachimDurations {
 /// Font families bundled with the package.
 abstract final class JoachimFonts {
   static const String package = 'joachim_ui';
-  static const String display = 'BricolageGrotesque';
+  static const String display = 'Outfit';
   static const String sans = 'Figtree';
   static const String mono = 'JetBrainsMono';
 }
 
 /// Text styles of the type scale, without color (the theme supplies it).
 abstract final class JoachimTypeScale {
-  /// Héros web, écrans d'accueil. Une fois par page. 56/60, weight 800.
+  /// Héros web, écrans d'accueil. Une fois par page. 56/59, weight 600.
   static const TextStyle displayXl = TextStyle(
-    fontFamily: 'BricolageGrotesque',
+    fontFamily: 'Outfit',
     package: 'joachim_ui',
     fontSize: 56,
-    height: 1.071,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.68,
+    height: 1.054,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -1.12,
   );
-  /// Titre d'écran mobile en grand, titres de section web. 40/44, weight 800.
+  /// Titre d'écran mobile en grand, titres de section web. 40/42, weight 600.
   static const TextStyle displayL = TextStyle(
-    fontFamily: 'BricolageGrotesque',
+    fontFamily: 'Outfit',
     package: 'joachim_ui',
     fontSize: 40,
-    height: 1.1,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1,
+    height: 1.05,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.8,
   );
-  /// Titre d'écran (h1 mobile, h2 web). 28/34, weight 700.
+  /// Titre d'écran (h1 mobile, h2 web). 28/32, weight 600.
   static const TextStyle titleL = TextStyle(
-    fontFamily: 'BricolageGrotesque',
+    fontFamily: 'Outfit',
     package: 'joachim_ui',
     fontSize: 28,
-    height: 1.214,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.42,
+    height: 1.143,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.56,
   );
-  /// Titres de dialogues, d'états vides, de feuilles. 22/28, weight 700.
+  /// Titres de dialogues, d'états vides, de feuilles. 22/25, weight 600.
   static const TextStyle titleM = TextStyle(
-    fontFamily: 'BricolageGrotesque',
+    fontFamily: 'Outfit',
     package: 'joachim_ui',
     fontSize: 22,
-    height: 1.273,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.22,
+    height: 1.136,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.44,
   );
-  /// Titres de cartes. 20/26, weight 700.
+  /// Titres de cartes. 20/23, weight 600.
   static const TextStyle titleS = TextStyle(
-    fontFamily: 'BricolageGrotesque',
+    fontFamily: 'Outfit',
     package: 'joachim_ui',
     fontSize: 20,
-    height: 1.3,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.2,
+    height: 1.15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.4,
   );
   /// Paragraphes de lecture longue, intro. 17/26, weight 400.
   static const TextStyle bodyL = TextStyle(

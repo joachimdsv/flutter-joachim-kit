@@ -184,7 +184,7 @@ class JoTopBar extends StatelessWidget implements PreferredSizeWidget {
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
                     style: JoachimTypeScale.titleS.copyWith(
-                        fontSize: subtitle == null ? 20 : 18, fontWeight: FontWeight.w800, letterSpacing: -0.4, color: jo.ink)),
+                        fontSize: subtitle == null ? 20 : 18, fontWeight: FontWeight.w600, letterSpacing: -0.4, color: jo.ink)),
               ),
             ),
             if (showCaret) const Padding(padding: EdgeInsets.only(left: 4, top: 10), child: JoCaret()),

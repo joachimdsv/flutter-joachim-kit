@@ -1,8 +1,8 @@
-# Joachim
+# Joachim, aux couleurs d'oakim
 
-**Un design system chaleureux, au caractère de terminal, porté par un petit ouistiti.** Il s'applique aux apps mobiles (iOS, Android) comme au web, avec un thème sombre principal et un thème clair.
+**Le design system de la marque oakim, au caractère de terminal, porté par un petit ouistiti.** Il s'applique aux apps mobiles (iOS, Android) comme au web, avec un thème clair (Sable) et un thème sombre (Sous-bois).
 
-Joachim n'est pas un logo posé dans un coin : c'est la voix du produit. Il réagit à ce que fait le système, il guide, il dédramatise les erreurs. Tout le reste de l'interface s'efface derrière lui : des surfaces brun-noir, de la crème, une seule couleur d'action, l'ambre de ses oreilles.
+Joachim n'est pas un logo posé dans un coin : c'est la voix du produit. Il réagit à ce que fait le système, il guide, il dédramatise les erreurs. Autour de lui, l'identité oakim : la forêt (Sous-bois, Feuille), le Sable, et la Sève, la couleur du code.
 
 > Règles d'expérience détaillées : **Heuristiques** (les 10 heuristiques de Nielsen appliquées composant par composant) et **Règles UX** (mise en page, mobile/web, mouvement, accessibilité).
 
@@ -43,19 +43,21 @@ Ce qui rend une app Joachim reconnaissable au premier coup d'œil, même sans la
 
 ## Couleur
 
-Le thème **Sombre** est le thème de référence (premier thème) ; **Clair** en est la transposition exacte. Chaque token de texte indique dans sa note les surfaces où il est lisible ; tous les couples texte/fond passent 4.5:1 dans les deux thèmes, les contours de contrôle et l'anneau de focus 3:1.
+Palette oakim : **Sous-bois** `#0E4437` (couleur principale : titres, textes, grands fonds), **Sable** `#FFF1DA` (fond clair par défaut), **Sève** `#FFC23D` (le code : boutons, liens sur fond sombre), **Soleil** `#FF8A2E`, **Feuille** `#2E8B62`, **Braise** `#EE5B3A`, **Baie** `#C93A55` (illustrations, accents, alertes). Elles sont disponibles telles quelles : `sous-bois`, `sable`, `seve`, `soleil`, `feuille`, `braise`, `baie`.
+
+Les deux thèmes en dérivent : **Clair** = texte Sous-bois sur Sable, actions Sous-bois ; **Sombre** = texte Sable sur Sous-bois profond, actions Sève. Chaque token de texte indique dans sa note les surfaces où il est lisible ; tous les couples texte/fond passent 4.5:1 dans les deux thèmes, les contours de contrôle et l'anneau de focus 3:1.
 
 - **Surfaces** : `bg` → `surface-1` (cartes, champs) → `surface-2` (tonal, survol) → `surface-3` (le plus haut : toasts). En sombre, l'élévation s'exprime par la clarté de la surface, l'ombre ne fait que l'accompagner.
 - **Texte** : `ink`, `ink-muted`, `ink-subtle`. `ink-subtle` ne va jamais sur `surface-3`.
-- **Ambre, la seule couleur d'action.** `amber` pour les fonds (bouton principal, segment actif de TabBar, caret, focus en sombre), toujours avec `on-amber` dessus, jamais du blanc. Pour du texte ambré, `amber-text` (plus sombre en clair). Une seule action ambrée par écran.
-- **Sauge** = succès et « en ligne » ; **danger** = erreurs et destruction ; **info** = bleu, qui se distingue de l'ambre par sa luminosité. Chaque statut a aussi son icône : la couleur ne porte jamais l'information seule.
+- **Une seule couleur d'action** (tokens `amber*`, nom hérité de la v1) : Sève en sombre, Sous-bois en clair. `amber` pour les fonds (bouton principal, segment actif de TabBar, caret), toujours avec `on-amber` dessus. Pour du texte d'accent, `amber-text`. Une seule action principale par écran.
+- **Feuille** (`sage*`) = succès et « en ligne » ; **Soleil** (`warning*`) = avertissement ; **danger** (Braise en sombre, Baie en clair) = erreurs et destruction ; **info** = bleu. Chaque statut a aussi son icône : la couleur ne porte jamais l'information seule.
 - `fur` (pelage) et `cream` (touffes) : avatars et illustrations uniquement.
 
 ## Typographie
 
 Trois familles, chargées depuis Google Fonts :
 
-- **Bricolage Grotesque** (`--font-display`) : titres, en graisse 700–800, approche resserrée. Elle donne la personnalité, à petites doses.
+- **Outfit** (`--font-display`) : titres, en SemiBold (600), interlettrage -2 %, interligne 100 à 115 %. C'est la police du logo oakim.
 - **Figtree** (`--font-sans`) : tout le texte d'interface. Ronde, très lisible, chaleureuse sans être enfantine.
 - **JetBrains Mono** (`--font-mono`) : le prompt, les raccourcis, les chiffres, les eyebrows en majuscules. C'est la touche terminal.
 

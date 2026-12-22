@@ -66,7 +66,7 @@ abstract final class JoachimTheme {
       primaryContainer: t.amberSoft,
       onPrimaryContainer: t.amberText,
       secondary: t.sage,
-      onSecondary: t.onAmber,
+      onSecondary: t.brightness == Brightness.light ? const Color(0xFFFFFFFF) : t.bg,
       secondaryContainer: t.sageSoft,
       onSecondaryContainer: t.sageText,
       tertiary: t.infoText,

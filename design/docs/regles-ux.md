@@ -21,7 +21,7 @@ Mise en page, adaptation mobile et web, motifs d'écran et accessibilité.
 
 ## Motifs d'écran
 
-- **Onboarding** : 3 écrans maximum. Joachim `welcome` en grand (200px+), une phrase par écran, « Passer » toujours visible en haut, CTA ambre en bas.
+- **Onboarding** : 3 écrans maximum. Joachim `welcome` en grand (200px+), une phrase par écran, « Passer » toujours visible en haut, bouton principal en bas.
 - **Liste** : titre `title-l`, PromptInput ou recherche, Chip de filtre, ListItem ou Card ; EmptyState si vide ; Skeleton au chargement.
 - **Détail** : retour en haut à gauche, titre, contenu, action principale en bas (mobile) ou en haut à droite (web).
 - **Formulaire** : une colonne, labels au-dessus, champs groupés par sens, validation à la sortie du champ, bouton d'envoi en bas, désactivé seulement avec une raison visible.

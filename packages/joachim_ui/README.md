@@ -10,7 +10,7 @@ MaterialApp(theme: JoachimTheme.light(), darkTheme: JoachimTheme.dark());
 
 | API | Rôle |
 |---|---|
-| `JoachimTheme.dark()` / `.light()` / `.fromTokens(t)` | `ThemeData` Material câblé sur les tokens (ColorScheme, TextTheme, curseur ambre…) |
+| `JoachimTheme.dark()` / `.light()` / `.fromTokens(t)` | `ThemeData` Material câblé sur les tokens (ColorScheme, TextTheme, curseur d'accent…) |
 | `context.jo` | Tous les tokens du thème courant : `context.jo.amber`, `.surface2`, `.inkMuted`, `.shadow3`… |
 | `JoachimSpace.s4` | Espacements (grille de 4px) : `s1` 4 → `s16` 64 |
 | `JoachimRadius.lg` | Rayons : `xs` 6 · `sm` 10 · `md` 14 · `lg` 20 · `xl` 28 · `pill` |
@@ -91,6 +91,6 @@ JoMenuButton<String>(
 
 Le toast disparaît avec son écran (minuteur annulé), un seul toast à la fois. Les libellés longs sont tronqués (`…`) au lieu de déborder, testés à 360 dp.
 
-Tous les composants interactifs gèrent le survol, la pression (scale .97), le clavier (Entrée/Espace) et l'anneau de focus ambre. Les règles de rédaction (tutoiement, « verbe + objet » sur les boutons, erreurs = ce qui s'est passé + quoi faire) sont dans [`design/docs`](../../design/docs).
+Tous les composants interactifs gèrent le survol, la pression (scale .97), le clavier (Entrée/Espace) et l'anneau de focus (Sève en sombre, Feuille en clair). Les règles de rédaction (tutoiement, « verbe + objet » sur les boutons, erreurs = ce qui s'est passé + quoi faire) sont dans [`design/docs`](../../design/docs).
 
 La galerie complète est dans [`example/`](example) : `cd example && flutter run`.

@@ -59,7 +59,7 @@ Future<void> main() async {
 }
 ```
 
-Les polices (Bricolage Grotesque, Figtree, JetBrains Mono) et les 16 SVG de la mascotte sont **embarqués** dans le paquet : rien d'autre à configurer, ça marche hors ligne.
+Les polices (Outfit, Figtree, JetBrains Mono) et les 16 SVG de la mascotte sont **embarqués** dans le paquet : rien d'autre à configurer, ça marche hors ligne.
 
 > **Dépôt privé ?** `pub` utilise ton git local. Si `https://` te demande un mot de passe, utilise l'URL SSH : `url: git@github.com:joachimdsv/flutter-joachim-kit.git`. Sur la CI de tes apps, ajoute une *deploy key* (lecture seule) de ce dépôt.
 

@@ -12,13 +12,15 @@ Widget _app(Widget child, {ThemeData? theme}) => MaterialApp(
 
 void main() {
   group('tokens', () {
-    test('dark is the reference theme and matches tokens.json', () {
+    test('oakim palette matches tokens.json', () {
       expect(JoachimTokens.dark.brightness, Brightness.dark);
-      expect(JoachimTokens.dark.bg, const Color(0xFF141312));
-      expect(JoachimTokens.light.bg, const Color(0xFFFBF7EF));
-      expect(JoachimTokens.dark.amber, const Color(0xFFEDAE45));
-      // #edae4529 in CSS order -> alpha 0x29 first in Flutter
-      expect(JoachimTokens.dark.amberSoft, const Color(0x29EDAE45));
+      expect(JoachimTokens.dark.bg, const Color(0xFF072621));
+      expect(JoachimTokens.light.bg, const Color(0xFFFFF1DA)); // Sable
+      expect(JoachimTokens.dark.amber, const Color(0xFFFFC23D)); // Sève
+      expect(JoachimTokens.light.amber, const Color(0xFF0E4437)); // Sous-bois
+      expect(JoachimTokens.light.sousBois, const Color(0xFF0E4437));
+      // #ffc23d29 in CSS order -> alpha 0x29 first in Flutter
+      expect(JoachimTokens.dark.amberSoft, const Color(0x29FFC23D));
       expect(JoachimSpace.s4, 16);
       expect(JoachimRadius.lg, 20);
       expect(JoachimDurations.enter, const Duration(milliseconds: 280));
