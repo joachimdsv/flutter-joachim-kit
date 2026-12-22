@@ -4,6 +4,8 @@ Toutes les évolutions notables de `joachim_ui`. Format : [Keep a Changelog](htt
 
 ## [Non publié]
 
+## [0.3.0] - 2026-12-22
+
 ### Modifié (visuel)
 - Le kit adopte l'identité **oakim**. Thème clair : texte et actions Sous-bois `#0E4437` sur Sable `#FFF1DA`. Thème sombre : Sous-bois profond, texte Sable, actions Sève `#FFC23D`. Contrastes revérifiés (texte ≥ 4.5:1, contours et focus ≥ 3:1).
 - Titres en **Outfit** SemiBold (interlettrage -2 %) à la place de Bricolage Grotesque. `JoachimFonts.display` vaut désormais `Outfit`.
